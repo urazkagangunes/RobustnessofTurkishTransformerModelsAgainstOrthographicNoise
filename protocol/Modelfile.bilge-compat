@@ -1,0 +1,2 @@
+FROM hf.co/AKYWorks/AKYWorks-Bilge-9B-Base-GGUF:Q4_K_M
+PARAMETER temperature 0

@@ -2,7 +2,8 @@ import json
 import os
 import sqlite3
 import time
-from contextlib import closing
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from contextlib import ExitStack, closing
 from urllib.error import HTTPError, URLError
 from urllib.request import ProxyHandler, Request, build_opener
 
@@ -81,22 +82,61 @@ def parse_label(content):
     return INVALID
 
 
-def setup_jev(metadata):
-    model = metadata["model"]
-    if model != JEV_FREE_MODEL:
-        raise ValueError(f"Only the free OpenCode model {JEV_FREE_MODEL} is allowed for Jev")
-    endpoint = "https://opencode.ai/inference/systemone/v1/systemone"
-    key = os.environ.get("OPENCODE_API_KEY", "").strip() or None
-    instructions = f"{TASK} {RULES}"
-    questions = {"sentiment": {"type": "choice", "instructions": instructions,
-                               "criteria": dict(CRITERIA)}}
-    metadata.update(prompt=instructions, schema=questions, endpoint=endpoint, free_only=True,
-                    authentication="opencode_key" if key else "anonymous", label_scoring="systemone_choice")
+class JevPredictor:
+    """Use the same HTTPX System One transport as TurkishSentimentComparison."""
 
-    def predict(text):
-        # Pin the free OpenCode model regardless of authentication.
-        body = {"model": model, "state": text, "questions": questions}
-        response = http_json(endpoint, body, key=key, timeout=30)
+    endpoint = "https://opencode.ai/inference/systemone/v1/systemone"
+
+    def __init__(self, metadata, question=None):
+        if metadata["model"] != JEV_FREE_MODEL:
+            raise ValueError(f"Only the free OpenCode model {JEV_FREE_MODEL} is allowed for Jev")
+        # Other environments (e.g. Bilge) do not require HTTPX.
+        import httpx
+
+        key = os.getenv("OPENCODE_API_KEY", "").strip()
+        self.client = httpx.Client(
+            headers={"Authorization": f"Bearer {key}"} if key else {},
+            timeout=30.0, follow_redirects=False,
+        )
+        question = question or {"type": "choice", "instructions": f"{TASK} {RULES}",
+                                "criteria": dict(CRITERIA)}
+        self.questions = {"sentiment": question}
+        metadata.update(prompt=question["instructions"], schema=self.questions, endpoint=self.endpoint,
+                        free_only=True, authentication="opencode_key" if key else "anonymous",
+                        label_scoring="systemone_choice", transport=f"httpx/{httpx.__version__}")
+
+    def close(self):
+        self.client.close()
+
+    def _post(self, body):
+        import httpx
+
+        try:
+            response = self.client.post(self.endpoint, json=body)
+            if response.status_code in (429, 529):
+                wait = response.headers.get("Retry-After", "")
+                delay = int(wait) if wait.isascii() and wait.isdigit() and len(wait) <= 9 else 2
+                if delay <= 30:
+                    time.sleep(max(1, delay))
+                    response = self.client.post(self.endpoint, json=body)
+        except httpx.TransportError as error:
+            # HTTPX wraps the original Windows socket exception in httpcore errors.
+            cause = error
+            while cause is not None and getattr(cause, "winerror", None) is None:
+                cause = cause.__cause__ or cause.__context__
+            raise RequestFailure(f"OpenCode connection failed ({type(error).__name__})",
+                                 winerror=getattr(cause, "winerror", None)) from None
+        if not response.is_success:
+            # Never log response bodies or headers, even on access errors.
+            raise RequestFailure(f"OpenCode HTTP {response.status_code}",
+                                 http_status=response.status_code) from None
+        try:
+            return response.json()
+        except ValueError:
+            raise RequestFailure("OpenCode returned invalid JSON", http_status=response.status_code) from None
+
+    def __call__(self, text):
+        response = self._post({"model": JEV_FREE_MODEL, "state": text, "questions": self.questions})
         if not isinstance(response, dict) or response.get("model") != JEV_FREE_MODEL:
             raise RuntimeError(f"OpenCode did not return {JEV_FREE_MODEL}. Stopping Jev.")
         usage = response.get("usage")
@@ -119,11 +159,11 @@ def setup_jev(metadata):
                        for v in (*probabilities.values(), confidence))):
             raise RuntimeError("Invalid Jev confidence or class probabilities")
         return choice if choice in LABELS else INVALID, {
-            "model": model, "choice": choice, "confidence": confidence,
-            "probabilities": probabilities, "usage": usage,
+            "model": JEV_FREE_MODEL, "choice": choice, "confidence": confidence,
+            "probabilities": probabilities,
+            "usage": {"input_tokens": usage["input_tokens"], "output_tokens": usage["output_tokens"],
+                      "cost": cost, "opencode": {"billing_source": billing["billing_source"]}},
         }
-
-    return metadata, predict
 
 
 def setup(args, benchmark_hash):
@@ -137,7 +177,7 @@ def setup(args, benchmark_hash):
         system=args.system, seed=args.seed,
     )
     if provider == "opencode":
-        return setup_jev(metadata)
+        return metadata, JevPredictor(metadata)
     metadata.update(prompt=PROMPT, schema=SCHEMA, max_output_tokens=128)
     if provider == "transformers":
         from .bilge import setup_bilge
@@ -186,7 +226,7 @@ def setup(args, benchmark_hash):
                 body["messages"] = [{"role": "system", "content": PROMPT},
                                     {"role": "user", "content": text}]
             response = http_json(host + metadata["endpoint"], body, local=True,
-                                 timeout=300 if base_completion else 120)
+                                 timeout=getattr(args, "ollama_timeout", 300 if base_completion else 120))
             content = response["response"] if prefill or base_completion else response["message"]["content"]
             return parse_label(content), {
                 "content": content, "done_reason": response.get("done_reason"), "model": response["model"],
@@ -226,15 +266,18 @@ def setup(args, benchmark_hash):
     return metadata, predict
 
 
-def classify(args):
+def classify(args, *, ollama_workers=1):
     path = args.data / f"{args.split}.jsonl"
     rows = read_rows(path)
     if not rows:
         raise ValueError(f"Empty benchmark: {path}")
-    metadata, predict = setup(args, sha256(path))
     args.output.parent.mkdir(parents=True, exist_ok=True)
     database = args.output.with_suffix(".sqlite3")
-    with closing(sqlite3.connect(database)) as db:
+    with ExitStack() as stack:
+        metadata, predict = setup(args, sha256(path))
+        if isinstance(predict, JevPredictor):
+            stack.callback(predict.close)
+        db = stack.enter_context(closing(sqlite3.connect(database)))
         db.execute("CREATE TABLE IF NOT EXISTS settings (metadata TEXT NOT NULL)")
         db.execute("CREATE TABLE IF NOT EXISTS predictions (text TEXT PRIMARY KEY, label TEXT NOT NULL, raw TEXT NOT NULL)")
         signature = json.dumps(metadata, ensure_ascii=False, sort_keys=True)
@@ -249,10 +292,17 @@ def classify(args):
         pending = dict.fromkeys(row["text"] for row in rows if row["text"] not in cached)
         print(f"{args.system}: {len(cached)} cached, {len(pending)} distinct inputs left.", flush=True)
         attempts = 0
-        for text in pending:
-            if args.limit is not None and attempts >= args.limit:
-                break
-            label, raw = predict(text)
+        batch = list(pending)[:args.limit]
+        if ollama_workers == 1:
+            results = ((text, predict(text)) for text in batch)
+        else:
+            # Queue only a bounded local pilot. SQLite writes stay in the main thread.
+            if metadata["provider"] != "ollama" or not 1 < ollama_workers <= 40 or len(batch) > 40:
+                raise ValueError("Parallel requests are limited to a small local Ollama pilot")
+            pool = stack.enter_context(ThreadPoolExecutor(max_workers=ollama_workers))
+            jobs = {pool.submit(predict, text): text for text in batch}
+            results = ((jobs[job], job.result()) for job in as_completed(jobs))
+        for text, (label, raw) in results:
             if metadata["provider"] == "openai":
                 response_models = db.execute("SELECT raw FROM predictions LIMIT 1").fetchone()
                 if response_models and json.loads(response_models[0])["model"] != raw["model"]:
