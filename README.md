@@ -20,14 +20,60 @@ Bu çalışma, Türkçe metinlerdeki yazım bozulmalarının üç sınıflı duy
 | Encoder eğitimi | İlk bölmede tohum 42 ile dört pilot koşu tamamlandı. Yeni bölmenin eğitimi bekliyor. |
 | Encoder doğrulaması | Aşağıdaki sonuçlar yalnızca ilk bölmeye ait. |
 | Bilge-9B-base entegrasyonu | Transformers 5 ve yerel Ollama GGUF yolları eklendi. |
-| Jev 1.13 Free | OpenCode üzerinden yalnızca `jev-1.13-free` kullanılır. Canlı denemede OpenCode anahtarsız isteğe HTTP 403 döndürdü. Console anahtarıyla erişim henüz doğrulanmadı. |
-| Bilge-9B-base canlı pilotu | Ollama 0.40.21’de 13 benzersiz girdi işlendi ve 39 koşul satırı için geçerli etiket alındı. |
+| [FSMTSAD v2 doğrulama pilotu](protocol/llm_pilot_v2.json) | BİLGE, Jev, Llama ve DeepSeek tamamlandı. 160 model yanıtı ve 312 koşul satırı doğrulandı. |
+| Jev 1.13 Free | FSMTSAD v2 pilotundaki 40 benzersiz isteğin tamamı OpenCode üzerinden anahtarsız tamamlandı. Her yanıtta `billing_source=free` ve `cost=0` doğrulandı. |
+| OpenAI GPT-6 Luna | API erişimi tanımlanmadığı için beklemede. Pilot tablosunda puanı yok. |
+| Bilge-9B-base ilk bağlantı denemesi | İlk küçük örneklemde 13 benzersiz girdi ve 39 koşul satırı işlendi. Aşağıdaki v2 pilotu ayrı bir çalışmadır. |
 | Düzeltilmiş insan denetimi | Pilottaki 180 çiftte 161 aynı kesin duygu, 19 belirsiz çift ve 0 eksik karar var. [Düzeltmeler ve sızıntı raporu](results/label_audit_revised/denetim.md) |
 | İnsan denetimi | [Yazarın doldurduğu formda](outputs/kor-denetim-v2/duygu_denetimi.xlsx) 360 karar tamamlandı. [Denetim sonuçları](results/audit_v2_human/README.md) 180 çiftte aynı etiket, 0 değişim ve 0 belirsiz çift gösterdi. |
 | Yapay zekâ ile ek denetim | [Ayrı değerlendirmede](results/audit_v2_ai/README.md) 165 çiftte aynı kesin karar, 15 çiftte belirsizlik ve 0 farklı kesin karar kaydedildi. Bu tur insan denetimi sayılmadı. |
 | Nihai test ve makale tablosu | Test tahmini henüz yapılmadı. Model ve denetim kararları doğrulamada sabitlenecek. |
 
-Yerel Llama ve DeepSeek çağrılarında geçerli etiketler alındı. Bu küçük teknik denemeler deney sonucu olarak raporlanmaz. Eğitim, tahmin ve rapor dosyalarının konumları aşağıda verilmiştir.
+### FSMTSAD v2 doğrulama pilotu · 20 Aralık 2026
+
+Pilotun amacı modellerin aynı örnekleri işleyebildiğini ve yazım değişikliklerinin tahminlere nasıl yansıdığını kontrol etmektir. Altı bağımsız gruptan ikişer olumsuz, nötr ve olumlu metin seçildi. Her metin için özgün girdi ve dört bozulma türünün %5, %10 ve %20 düzeyleri kullanıldı. Test kümesi açılmadı.
+
+**78 koşul satırı 40 benzersiz metne karşılık geliyor.** 72 gürültü satırının 22’sinde yuvarlama nedeniyle yazım değişmedi. Değişen 50 satırda aynı metnin farklı düzeylerde tekrarlanması sonucu 34 benzersiz varyant kaldı. Her model her benzersiz metni bir kez işledi. Aynı girdinin tahmini ilgili koşullarda tekrar kullanıldı.
+
+| Sistem | Özgün doğru / 6 | Değişen benzersiz doğru / 34 | Tahmin değişimi / 34 | Özgün macro-F1 | 12 koşulun ortalama macro-F1’ı |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| BİLGE 9B Base (GGUF) | 4/6 | 23/34 | 2/34 | %66,67 | %62,04 |
+| Jev 1.13 Free | 4/6 | 23/34 | 4/34 | %53,33 | %59,35 |
+| Llama 3.1 8B | 4/6 | 22/34 | 6/34 | %66,67 | %58,89 |
+| DeepSeek R1 8B | 4/6 | 21/34 | 5/34 | %66,67 | %55,19 |
+
+Tahmin değişimi, varyanta verilen etiketin aynı metnin özgün tahmininden farklı olmasıdır. Değişim bir hatayı düzeltebilir veya yeni bir hata üretebilir. Macro-F1 her koşulda altı metnin tamamı üzerinden hesaplandı. Son sütun 12 koşulun eşit ağırlıklı ortalamasıdır ve yazımı değişmeyen satırları da içerir. Altı kaynak metinle model sıralaması veya genellenebilir bir dayanıklılık sonucu çıkarılamaz.
+
+**Tahmini değişen örnekler**
+
+- BİLGE ve Llama, altı özgün metnin tamamına aynı tahminleri verdi. BİLGE’de harf tekrarı iki doğru yanıtı bozdu. Llama’da harf tekrarı üç, ASCII dönüşümü bir doğru yanıtı bozdu. Harf ekleme bir hatayı düzeltti, harf silme ise bir yanlış etiketi başka bir yanlış etikete çevirdi.
+- Jev’de harf ekleme iki yanlışı düzeltti ve bir doğruyu bozdu. Harf silme bir yanlış etiketi başka bir yanlış etikete çevirdi. Jev özgün metinlerde BİLGE ve Llama gibi dört doğruya ulaştı. Hiçbir özgün girdiye `positive` vermediği için bu sınıfta F1 sıfır oldu. Bu durum aynı doğrulukta farklı macro-F1 değerlerini açıklıyor.
+- DeepSeek’te harf tekrarı iki, ASCII dönüşümü ve harf silme birer doğru yanıtı bozdu. Diğer harf silme örneğinde model yanlış bir etiketten başka bir yanlış etikete geçti.
+
+[Toplu ölçümler ve model sürümleri](protocol/llm_pilot_v2.json) · [Örnek seçim ve raporlama kodu](scripts/llm_pilot.py)
+
+**Tekrar çalıştırma** için önce aşağıdaki kurulum bölümünden FSMTSAD v2’yi hazırlayın. Kod yalnızca `validation.jsonl` dosyasını okur. Kaynak kimliğine göre sırayla, her sınıftan uygun ilk iki farklı grubu alır. Metinler 40–110 karakter uzunluğundadır. Rakam, kullanıcı etiketi, hashtag, eğik çizgi ve belirli bağlantı kalıpları elenir. Dört bozulma türü de %20 düzeyinde özgün metni değiştirmiş olmalıdır. Bu seçim kısa ve bozulmaya elverişli metinlere ağırlık verir.
+
+~~~powershell
+$Python = ".\.venv-research\Scripts\python.exe"
+# İlk kurulumda Ollama çalışır durumda olmalıdır.
+ollama pull llama3.1:8b
+ollama pull deepseek-r1:8b-0528-qwen3-q4_K_M
+ollama pull hf.co/AKYWorks/AKYWorks-Bilge-9B-Base-GGUF:Q4_K_M
+ollama create orthography-bilge-9b-compat:q4_k_m -f protocol/Modelfile.bilge-compat
+& $Python -X utf8 -m scripts.llm_pilot
+& $Python -X utf8 -m scripts.llm_pilot --check
+foreach ($system in @("bilge", "llama", "deepseek")) {
+    & $Python -X utf8 -m scripts.llm_pilot --local $system --workers 40
+}
+# Yalnızca çevrimiçi pilot isteniyorsa seçilmiş metinler OpenCode'a gönderilir.
+& .\scripts\online_pilot.cmd
+& $Python -X utf8 -m scripts.llm_pilot --summarize
+~~~
+
+Yerel koşular Ollama’da 1.024 token bağlam, sıcaklık 0 ve tohum 42 kullanır. BİLGE için AKYWorks Q4_K_M uyumluluk sürümü seçilir. `--workers` yerel sunucuya aynı anda iletilebilen istek sayısıdır. Varsayılan 1’dir. Sunucu kendi kapasitesine göre istekleri sıraya alır. Sonuçlar SQLite’a kaydedilir ve aynı komut eksik girdilerden devam eder.
+
+`online_pilot.cmd` sabit pilotun dosya özetini doğrular, Jev’e etiketleri ve kimlikleri göndermeden anahtarsız istek yapar. GPT için `OPENAI_API_KEY` varsa ayrıca onay sorar. `--summarize` yalnızca tamamlanmış koşuları bir araya getirir. Yerel özet `results/llm_pilot_v2/summary.json`, koşul ölçümleri `results/llm_pilot_v2/report/metrics.csv` ve tahmini değişen örnekler `results/llm_pilot_v2/report/prediction_flips.csv` dosyalarındadır. GitHub’da yalnızca toplu özet paylaşılır.
 
 ### İlk bölmedeki pilot encoder eğitimi ve doğrulama
 
@@ -206,22 +252,30 @@ Ollama 0.40.21, `data/fsmtsad_smoke` doğrulama pilotunda üç kaynak metnin tem
 ~~~powershell
 # Model etiketi henüz kayıtlı değilse
 ollama pull hf.co/AKYWorks/AKYWorks-Bilge-9B-Base-GGUF:Q4_K_M
-ollama create orthography-bilge-9b-compat:q4_k_m -f data/bilge/Modelfile.compat
+ollama create orthography-bilge-9b-compat:q4_k_m -f protocol/Modelfile.bilge-compat
 
 & $Python -m robustness llm --data data/fsmtsad_smoke --system bilge --bilge-ollama --model orthography-bilge-9b-compat:q4_k_m --ollama-context 1024 --split validation --output results/pilot/bilge-compat.jsonl
 ~~~
 
 ### OpenCode üzerinden ücretsiz Jev 1.13
 
-Jev, aynı `llm` komutu üzerinden çalışır. Makalede ayrı bir karar modeli olarak raporlanır. İstemci yalnızca `jev-1.13-free` modelini ister. OpenCode modeli sınırlı süre için ücretsiz listeliyor ve System One uç noktası için Console anahtarı belgeliyor. `OPENCODE_API_KEY` mevcutsa istemci yalnızca OpenCode isteğine ekler. Anahtarsız istek HTTP 401 veya 403 döndürürse Console anahtarıyla erişimi sınayın. [OpenCode belgeleri](https://opencode.ai/docs/console/models/#jev) · [Örnek uygulama](https://github.com/urazkagangunes/TurkishSentimentComparison/blob/main/src/llm/jev_zero_shot_classifier.py)
+Jev, aynı `llm` komutu üzerinden çalışır. Makalede ayrı bir karar modeli olarak raporlanır. İstemci yalnızca OpenCode üzerinden `jev-1.13-free` modelini ister. [TurkishSentimentComparison istemcisiyle](https://github.com/urazkagangunes/TurkishSentimentComparison/blob/main/src/llm/jev_zero_shot_classifier.py) aynı `httpx==0.28.1` sürümünü, System One adresini ve 30 saniyelik zaman aşımını kullanır. `OPENCODE_API_KEY` tanımlıysa OpenCode isteğinde kullanılır, yoksa istek anahtarsız gönderilir. `TYPESAFE_API_KEY` kullanılmaz. [OpenCode belgeleri](https://opencode.ai/docs/console/models/#jev)
 
 Her istekte tek bir metin `state` alanında dış servise iletilir. [Choice sorusu](https://docs.typesafe.ai/primitives/choice) diğer sistemlerle aynı Türkçe görev tanımını ve üç sınıfı kullanır. Referans ve denetim etiketleri, eş metin, gürültü türü, oran ve satır kimliği gönderilmez. Her yanıtta model kimliği, `usage.cost == 0` ve `usage.opencode.billing_source == "free"` doğrulanır. Doğrulama yapılamazsa yanıt kaydedilmeden koşu durur. Ücretli bir modele geçiş yoktur.
 
-Bağlantıyı veri setini açmadan tek bir yapay örnekle kontrol etmek için aşağıdaki komutu proje kökünde çalıştırın. Başarılı çağrı model kimliğini, tahmini, maliyeti ve faturalandırma kaynağını gösterir. Bu kontrol araştırma sonuçlarına yazılmaz.
+**Bağlantı kontrolü** için Windows’ta proje kökündeki `Jev_Kontrol.cmd` dosyasını açın. Bu kontrol, diğer projenin 26 Kasım 2026 tarihli TRSAv1 pilotundaki soruyu ve seçenek sırasını kullanır. O pilotta 30 istek anahtarsız ve sıfır maliyetle tamamlanmıştı. Bu geçmiş sonuç güncel erişimi garanti etmez. Kontrol yalnızca bir yapay cümle gönderir ve tanıyı `results/jev_connection.json` dosyasına yazar. Veri setini açmaz. Makale deneylerinde ortak görev tanımı korunur.
 
 ~~~powershell
+# Jev_Kontrol.cmd ile aynı kontrol
+& .\.venv-research\Scripts\python.exe -X utf8 -m scripts.check_jev --reference --output results/jev_connection.json
+
+# Projenin ortak sorusuyla tek yapay örnek
 & .\.venv-research\Scripts\python.exe -X utf8 -m scripts.check_jev
 ~~~
+
+Başarılı kontrolde model, tahmin, `cost=0` ve `billing_source=free` görünür. `anonymous` ve `opencode_key` kullanılan bağlantı biçimini gösterir. Anahtar değeri rapora yazılmaz. `WinError 10013` bağlantının yerelde engellendiğini gösterir. HTTP 403 ise isteğin reddedildiğini gösterir, tek başına ret nedenini belirlemez. Kontrol çıktıları makale sonuçlarına eklenmez.
+
+20 Aralık 2026’da Windows’ta `Jev_Kontrol.cmd` ile “Deneme ürünü beklentilerimi karşıladı, çok memnunum.” cümlesi gönderildi. `httpx/0.28.1` ve `trsav1_pilot` sorusuyla `jev-1.13-free` anahtarsız olarak `positive` yanıtını verdi. OpenCode bu istek için `billing_source=free` ve `cost=0` bildirdi. İlk `urllib` denemesinde görülen HTTP 403 bu istekte tekrarlanmadı. İstemci ve soru birlikte değiştiği için önceki reddin kesin nedeni bilinmiyor.
 
 En fazla üç yeni doğrulama metniyle pilot çalıştırmak için şu komutu kullanın.
 
@@ -257,6 +311,6 @@ Rapor `metrics.csv`, `comparisons.csv`, `prediction_flips.csv`, `robustness_curv
 1. İnsan denetiminde veri etiketiyle ayrışan 28 örneği hata analizinde incelemek. Ana değerlendirmede yayımlanmış etiketleri sabit tutmak.
 2. v2 bölmesiyle dört encoder koşulunu temel ağırlıklardan 42 tohumuyla yeniden eğitmek. Hesaplama elverdiğinde aynı deneyleri 43 ve 44 ile tekrarlamak.
 3. Bilge için nihai karşılaştırmada kullanılacak ağırlıkları, ön belirteçleyiciyi ve kod çözme yöntemini doğrulama kümesinde sabitlemek.
-4. Jev entegrasyonunu canlı doğrulamada kontrol etmek. Ayarlar sabitlenince ortak test kümesinde dört encoder koşulunu, dört dil modelini ve Jev karar modelini değerlendirmek.
+4. Pilotun ardından doğrulama kapsamını büyütmek. GPT erişimi sağlanırsa aynı doğrulama örnekleriyle denemek. Ayarlar sabitlenince ortak test kümesinde dört encoder koşulunu, erişilebilen dil modellerini ve Jev karar modelini değerlendirmek.
 5. Model ve doz bazında performans farklarını, güven aralıklarını ve tahmini değiştiren örnekleri analiz etmek. Bulguları ders raporu, sunum ve olası bir makale için hazırlamak.
 
