@@ -186,15 +186,23 @@ def setup(args, benchmark_hash):
 
     if provider == "ollama":
         host = "http://127.0.0.1:11434"
+        if args.system == "gpt-oss" and model != default_model:
+            raise ValueError(f"The local GPT-OSS comparison requires {default_model}")
         available = http_json(host + "/api/tags", local=True)["models"]
         entry = next((item for item in available if item["name"] == model), None)
         if entry is None:
             if args.system == "bilge":
                 raise ValueError(f"Ollama model {model!r} is missing. See the Bilge GGUF import in README.md.")
             raise ValueError(f"Ollama model {model!r} is missing. Install it with: ollama pull {model}")
+        if args.system == "gpt-oss" and (entry.get("remote_host") or entry.get("remote_model")):
+            raise ValueError("GPT-OSS requires locally installed weights")
         prefill = "deepseek-r1-empty-think-v1" if model == LLMS["deepseek"][1] else None
         base_completion = args.system == "bilge"
-        thinking = False if prefill else True if args.system == "deepseek" else None
+        thinking = None
+        if args.system == "gpt-oss":
+            thinking = "low"
+        elif args.system == "deepseek" or prefill:
+            thinking = not bool(prefill)
         metadata.update(
             digest=entry["digest"], quantization=entry["details"]["quantization_level"],
             ollama_version=http_json(host + "/api/version", local=True)["version"],
@@ -227,6 +235,8 @@ def setup(args, benchmark_hash):
                                     {"role": "user", "content": text}]
             response = http_json(host + metadata["endpoint"], body, local=True,
                                  timeout=getattr(args, "ollama_timeout", 300 if base_completion else 120))
+            if args.system == "gpt-oss" and response.get("model") != model:
+                raise RuntimeError("Unexpected GPT-OSS model returned by Ollama")
             content = response["response"] if prefill or base_completion else response["message"]["content"]
             return parse_label(content), {
                 "content": content, "done_reason": response.get("done_reason"), "model": response["model"],

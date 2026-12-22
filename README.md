@@ -2,34 +2,73 @@
 
 **Uraz Kağan Güneş · Deep Learning · Güz 2026**
 
-Bu çalışma, Türkçe metinlerdeki yazım bozulmalarının üç sınıflı duygu analizine etkisini ölçer. Türkçe encoder’ların, genel amaçlı dil modellerinin ve TypeSafe Jev karar modelinin aynı özgün metinlere ve aynı bozulmuş varyantlara verdiği tahminler karşılaştırılır.
+Bu çalışma, Türkçe metinlerdeki yazım bozulmalarının üç sınıflı duygu analizine etkisini ölçer. BERTurk, Turkish ELECTRA ve TurkishBERTweet’in yanı sıra karakter SVM ve ayrı bir küçük dil modeli pilotu kullanılır. Dil modeli pilotunun kapsamı encoder deneyinden farklıdır.
+
+## TurkishBERTweet ve yeni doğrulama ölçümleri
+
+**22 Aralık 2026** · [Yayınlardan deney tasarımına](docs/yeni_denemeler.md) · [Model karşılaştırması ve tüm tablolar](docs/dogrulama_tablolari.md) · [Önceki literatür taraması](docs/literatur_taramasi.md)
+
+- `VRLLab/TurkishBERTweet` temel ağırlıklarıyla 12.494 eğitim örneğinde üç epoch ince ayar yapıldı. İlk koşuda (tohum 42, özgün eğitim) macro-F1 puanı özgün doğrulamada **84,58**, 12 gürültü koşulunun ortalamasında **83,60**, 300 ham dış yorumda **64,57** oldu. Aynı tohumda BERTurk ve ELECTRA her üç ölçümde de daha yüksek puan aldı. Çoklu tohum ölçümleri ayrı verilir.
+- Yeni sözcük düzeltme görevi 5.848 kontrollü hatada hedef sözcüğün ve cümlenin birebir geri kazanılmasını ölçer. Ek hata uygulanmamış 1.462 cümlede standart düzeltici 93, biçimbilimsel korumalı düzeltici 18 cümleyi değiştirdi. Koruma daha az hatayı geri alıyor.
+- Bir yorumun özgün halinde ve aynı konumdaki dört hatanın tamamında doğru kalma oranını da ölçtük. Standart düzeltme bu oranı BERTurk’ta 1,82 ve ELECTRA’da 1,46 puan artırdı. Üç tohumun ortalamasına dayanan bu sonuç kontrollü doğrulama örneklerine aittir.
+- Çözümleyicinin tanıdığı biçimler ve token sayısındaki değişim ayrı incelendi. Üç encoder için de eşleştirilmiş 7.310 girdide uzunluk nedeniyle kesilme görülmedi.
+
+Windows’ta [modeli indir](TurkishBERTweet_Indir.cmd). Yeniden üretme adımları ve değerlendirme sınırları [deney notlarında](docs/yeni_denemeler.md#tekrar-çalıştırma) yer alıyor. Nihai FSMTSAD testi puanlanmadı.
 
 ## Araştırma soruları
 
 1. Türkçe karakterleri ASCII’ye dönüştürme, harf silme, harf ekleme ve harf tekrarından hangisi hangi dozda en fazla macro-F1 kaybına yol açıyor?
 2. Eğitimde yazım gürültüsü uygulamak, bozulmuş girdilerdeki performansı ne kadar toparlıyor? Özgün girdilerdeki accuracy ve macro-F1 nasıl değişiyor?
-3. Göreve ince ayar yapılmış Türkçe encoder’ların başarısı aynı örneklerde Llama, DeepSeek, OpenAI GPT, TÜBİTAK BİLGEM’in Bilge modeli ve TypeSafe Jev’e göre nasıl değişiyor?
+3. Göreve ince ayar yapılmış Türkçe encoder’ların başarısı aynı örneklerde Llama, DeepSeek, OpenAI GPT-OSS, TÜBİTAK BİLGEM’in Bilge modeli ve TypeSafe Jev’e göre nasıl değişiyor?
+4. Ayrı bir derlemden tahmin edilen yazım hatası sıklıkları, aynı konumlara eşit sayıda rastgele hata eklemeye göre dış kullanıcı yorumlarında ek yarar sağlıyor mu?
+5. Tek harf tekrarı kökte, olumsuzluk ekinde ve kalan eklerde tahmini nasıl etkiliyor? Morfolojik geçerlilik ve token sayısına göre düzeltme seçmek güvenilirliği artırıyor mu?
+
+## Altı deney ve biçimbilim
+
+[Deney protokolü ve çalıştırma adımları](docs/alti_deney.md) ile [literatür taraması](docs/literatur_taramasi.md) proje klasöründe. Büyük model dosyaları, ham metinler, insan denetim formları ve yerel skorlar Git kapsamı dışında tutuluyor.
+
+Yeni çalışma FSMTSAD grouped-v2 kullanıyor. Dört eğitim kolu özgün metin, rastgele hata, gözlenen sıklıklara göre hata ve ASCII dönüşümü dışarıda bırakılan artırma. Standart düzeltme ve korumalı yöntem aynı özgün modelle sınanıyor. Dış pilot ve FSMTSAD doğrulaması ön sonuç niteliğinde. Nihai test puanlanmadı.
+
+**22 Aralık 2026** · [İki kişilik dış denetim raporu](output/pdf/dis_denetim_sonuclari.pdf) ve [ayrıntılı tablolar](docs/dis_denetim.md) hazır. TRSAv1_fixed dış pilotunda iki kişi 300 yorumun ham ve düzeltilmiş sürümlerini bağımsız değerlendirdi. 600 sürümün 492’sinde aynı kararı verdiler (%82, Cohen κ = 0,711). 108 farklı kararın 99’unda bir kişi nötr seçti.
+
+Her iki sürümde de tam uzlaşı sağlanan 234 yorumda yalnızca 11 nötr etiket var. Aynı 234 yorumun ham metinlerinde insan etiketleriyle ELECTRA B, C’den 2,90 macro-F1 puanı yüksek çıktı. Düzeltilmiş sürümdeki fark da hesaba katılınca güven aralığı sıfırı içerdi. Bu analiz ikincildir. Aşağıdaki ana dış pilot tablosu 300 kaynak etiketini korur.
+
+**21 Aralık 2026** · 24 eğitim ve değerlendirme tamamlandı. 60 tahmin dosyasının kimlik ve bütünlük denetimi ile 41 otomatik test geçti. [İnsan denetiminden önceki dört sayfalık rapor](output/pdf/alti_deney_sonuclari.pdf) · [Ayrıntılı literatür taraması (PDF)](output/pdf/turkce_yazim_gurultusu_literatur_taramasi.pdf)
+
+| Eğitim veya çıkarım | BERTurk doğrulama | BERTurk dış pilot | ELECTRA doğrulama | ELECTRA dış pilot |
+|---|---:|---:|---:|---:|
+| A · Özgün | 87,98 | 73,94 | 88,54 | 75,04 |
+| B · Rastgele hata | 88,57 | 73,73 | 88,94 | 75,31 |
+| C · Tahmini hata sıklıkları | 88,11 | 73,36 | 88,64 | 75,24 |
+| D · Standart düzeltme | 88,06 | 72,73 | 88,56 | 74,93 |
+| E · Artırmada ASCII hariç | 88,60 | 72,87 | 88,63 | 75,30 |
+| G · Korumalı skor birleşimi | 88,00 | 73,09 | 88,50 | 75,11 |
+
+Puanlar üç tohumun ortalama macro-F1 değerleridir (0-100). F dış değerlendirme panelidir. C eksi B farkının dış pilotta %95 grup bootstrap aralığı BERTurk için [-2,14 ile 1,35], ELECTRA için [-2,01 ile 1,83] puan. Bu örneklemde daha karmaşık artırmanın üstünlüğü gösterilemedi. 300 çiftin 282'sinde yalnızca Türkçe harfler geri getiriliyor. Dış sonuçlar diğer hata türlerine doğrudan genellenmemeli.
+
+Windows’ta [Deney_Durumu.cmd](Deney_Durumu.cmd) tamamlanan eğitim ve değerlendirme sayısını, son günlük kaydını ve yaklaşık bitişi gösterir. Yeni eğitim başlatmaz.
 
 ## Çalışmanın durumu
 
 | İş | Durum |
 | --- | --- |
-| FSMTSAD v2 | 15.616 metin, 9.002 grup. Üç bölüm çifti, üretilen varyantlar ve 42/43/44 eğitim artırımları [kontrolden geçti](results/label_audit_revised/denetim.md). |
+| FSMTSAD v2 | 15.616 metin, 9.002 grup. Üç bölüm çifti, üretilen varyantlar ve 42/43/44 eğitim artırımları kontrolden geçti (`results/label_audit_revised/denetim.md`). |
 | BERTurk ve Turkish ELECTRA ağırlıkları ve tokenizer dosyaları | `data/checkpoints/` altında hazır |
+| TurkishBERTweet | Ayrı `results/tweet_v1` dizini, 128 token, ilk koşuda tohum 42 ve özgün eğitim. Diğer koşullar için [çalıştırma adımları](docs/yeni_denemeler.md). |
 | Encoder eğitim altyapısı | Yerel PyTorch ve Transformers kurulu. BERTurk temiz ve ELECTRA artırımlı işlev denemeleri tamamlandı. |
-| Encoder eğitimi | İlk bölmede tohum 42 ile dört pilot koşu tamamlandı. Yeni bölmenin eğitimi bekliyor. |
-| Encoder doğrulaması | Aşağıdaki sonuçlar yalnızca ilk bölmeye ait. |
+| Encoder eğitimi | İlk bölmedeki dört pilot koşu ayrı tutuldu. Yeni v2 çalışmasında iki model, dört eğitim kolu ve üç tohumla 24 koşu tamamlandı. |
+| Encoder doğrulaması | v2 sonuçları üstteki yerel raporlarda. Tarihsel encoder tablosu yalnızca ilk bölmeye ait. |
 | Bilge-9B-base entegrasyonu | Transformers 5 ve yerel Ollama GGUF yolları eklendi. |
-| [FSMTSAD v2 doğrulama pilotu](protocol/llm_pilot_v2.json) | BİLGE, Jev, Llama ve DeepSeek tamamlandı. 160 model yanıtı ve 312 koşul satırı doğrulandı. |
+| [FSMTSAD v2 doğrulama pilotu](protocol/llm_pilot_v2.json) | BİLGE, Jev, Llama, DeepSeek ve GPT-OSS tamamlandı. 200 model yanıtı ve 390 koşul satırı doğrulandı. |
 | Jev 1.13 Free | FSMTSAD v2 pilotundaki 40 benzersiz isteğin tamamı OpenCode üzerinden anahtarsız tamamlandı. Her yanıtta `billing_source=free` ve `cost=0` doğrulandı. |
 | OpenAI GPT-6 Luna | API erişimi tanımlanmadığı için beklemede. Pilot tablosunda puanı yok. |
 | Bilge-9B-base ilk bağlantı denemesi | İlk küçük örneklemde 13 benzersiz girdi ve 39 koşul satırı işlendi. Aşağıdaki v2 pilotu ayrı bir çalışmadır. |
-| Düzeltilmiş insan denetimi | Pilottaki 180 çiftte 161 aynı kesin duygu, 19 belirsiz çift ve 0 eksik karar var. [Düzeltmeler ve sızıntı raporu](results/label_audit_revised/denetim.md) |
-| İnsan denetimi | [Yazarın doldurduğu formda](outputs/kor-denetim-v2/duygu_denetimi.xlsx) 360 karar tamamlandı. [Denetim sonuçları](results/audit_v2_human/README.md) 180 çiftte aynı etiket, 0 değişim ve 0 belirsiz çift gösterdi. |
-| Yapay zekâ ile ek denetim | [Ayrı değerlendirmede](results/audit_v2_ai/README.md) 165 çiftte aynı kesin karar, 15 çiftte belirsizlik ve 0 farklı kesin karar kaydedildi. Bu tur insan denetimi sayılmadı. |
+| Düzeltilmiş insan denetimi | Pilottaki 180 çiftte 161 aynı kesin duygu, 19 belirsiz çift ve 0 eksik karar var. Düzeltmeler ve sızıntı raporu (`results/label_audit_revised/denetim.md`) |
+| İnsan denetimi | Yazarın doldurduğu formda (`outputs/kor-denetim-v2/duygu_denetimi.xlsx`) 360 karar tamamlandı. Denetim sonuçları (`results/audit_v2_human/README.md`) 180 çiftte aynı etiket, 0 değişim ve 0 belirsiz çift gösterdi. |
+| Yapay zekâ ile ek denetim | Ayrı değerlendirmede (`results/audit_v2_ai/README.md`) 165 çiftte aynı kesin karar, 15 çiftte belirsizlik ve 0 farklı kesin karar kaydedildi. Bu tur insan denetimi sayılmadı. |
 | Nihai test ve makale tablosu | Test tahmini henüz yapılmadı. Model ve denetim kararları doğrulamada sabitlenecek. |
 
-### FSMTSAD v2 doğrulama pilotu · 20 Aralık 2026
+### FSMTSAD v2 doğrulama pilotu · 20–21 Aralık 2026
 
 Pilotun amacı modellerin aynı örnekleri işleyebildiğini ve yazım değişikliklerinin tahminlere nasıl yansıdığını kontrol etmektir. Altı bağımsız gruptan ikişer olumsuz, nötr ve olumlu metin seçildi. Her metin için özgün girdi ve dört bozulma türünün %5, %10 ve %20 düzeyleri kullanıldı. Test kümesi açılmadı.
 
@@ -41,6 +80,7 @@ Pilotun amacı modellerin aynı örnekleri işleyebildiğini ve yazım değişik
 | Jev 1.13 Free | 4/6 | 23/34 | 4/34 | %53,33 | %59,35 |
 | Llama 3.1 8B | 4/6 | 22/34 | 6/34 | %66,67 | %58,89 |
 | DeepSeek R1 8B | 4/6 | 21/34 | 5/34 | %66,67 | %55,19 |
+| GPT-OSS 20B | 3/6 | 21/34 | 9/34 | %41,27 | %49,47 |
 
 Tahmin değişimi, varyanta verilen etiketin aynı metnin özgün tahmininden farklı olmasıdır. Değişim bir hatayı düzeltebilir veya yeni bir hata üretebilir. Macro-F1 her koşulda altı metnin tamamı üzerinden hesaplandı. Son sütun 12 koşulun eşit ağırlıklı ortalamasıdır ve yazımı değişmeyen satırları da içerir. Altı kaynak metinle model sıralaması veya genellenebilir bir dayanıklılık sonucu çıkarılamaz.
 
@@ -49,6 +89,7 @@ Tahmin değişimi, varyanta verilen etiketin aynı metnin özgün tahmininden fa
 - BİLGE ve Llama, altı özgün metnin tamamına aynı tahminleri verdi. BİLGE’de harf tekrarı iki doğru yanıtı bozdu. Llama’da harf tekrarı üç, ASCII dönüşümü bir doğru yanıtı bozdu. Harf ekleme bir hatayı düzeltti, harf silme ise bir yanlış etiketi başka bir yanlış etikete çevirdi.
 - Jev’de harf ekleme iki yanlışı düzeltti ve bir doğruyu bozdu. Harf silme bir yanlış etiketi başka bir yanlış etikete çevirdi. Jev özgün metinlerde BİLGE ve Llama gibi dört doğruya ulaştı. Hiçbir özgün girdiye `positive` vermediği için bu sınıfta F1 sıfır oldu. Bu durum aynı doğrulukta farklı macro-F1 değerlerini açıklıyor.
 - DeepSeek’te harf tekrarı iki, ASCII dönüşümü ve harf silme birer doğru yanıtı bozdu. Diğer harf silme örneğinde model yanlış bir etiketten başka bir yanlış etikete geçti.
+- GPT-OSS, altı özgün metnin beşine `neutral`, birine `negative` dedi. 34 benzersiz varyantın dokuzunda tahmin değişti. Harf ekleme üç, harf silme bir hatayı düzeltti. Harf tekrarı bir doğru yanıtı bozdu. Diğer dört değişimde her iki tahmin de yanlıştı. Bu örneklemde gürültü koşullarındaki ortalama macro-F1 artışı, yazım hatalarının genel olarak yararlı olduğunu göstermez.
 
 [Toplu ölçümler ve model sürümleri](protocol/llm_pilot_v2.json) · [Örnek seçim ve raporlama kodu](scripts/llm_pilot.py)
 
@@ -59,6 +100,7 @@ $Python = ".\.venv-research\Scripts\python.exe"
 # İlk kurulumda Ollama çalışır durumda olmalıdır.
 ollama pull llama3.1:8b
 ollama pull deepseek-r1:8b-0528-qwen3-q4_K_M
+ollama pull gpt-oss:20b
 ollama pull hf.co/AKYWorks/AKYWorks-Bilge-9B-Base-GGUF:Q4_K_M
 ollama create orthography-bilge-9b-compat:q4_k_m -f protocol/Modelfile.bilge-compat
 & $Python -X utf8 -m scripts.llm_pilot
@@ -66,6 +108,7 @@ ollama create orthography-bilge-9b-compat:q4_k_m -f protocol/Modelfile.bilge-com
 foreach ($system in @("bilge", "llama", "deepseek")) {
     & $Python -X utf8 -m scripts.llm_pilot --local $system --workers 40
 }
+& $Python -X utf8 -m scripts.llm_pilot --local gpt-oss
 # Yalnızca çevrimiçi pilot isteniyorsa seçilmiş metinler OpenCode'a gönderilir.
 & .\scripts\online_pilot.cmd
 & $Python -X utf8 -m scripts.llm_pilot --summarize
@@ -77,16 +120,16 @@ Yerel koşular Ollama’da 1.024 token bağlam, sıcaklık 0 ve tohum 42 kullan�
 
 ### İlk bölmedeki pilot encoder eğitimi ve doğrulama
 
-**Makale koşuları için `data/fsmtsad_v2` ve `results/encoders_v2` kullanılacak.** v2 testindeki 1.561 metnin 1.416’sı pilot eğitiminde yer aldı. Eski checkpoint’lerle v2 puanı hesaplanamaz. Aşağıdaki sonuçlar tarihsel karşılaştırma için saklandı. Yeni koşular orijinal temel ağırlıklardan başlayacak.
+**Altı deney için `data/fsmtsad_v2`, `data/transfer_v2` ve `results/six_v1` kullanılıyor.** v2 testindeki 1.561 metnin 1.416’sı pilot eğitiminde yer aldı. Eski checkpoint’lerle v2 puanı hesaplanamaz. Aşağıdaki sonuçlar tarihsel karşılaştırma için saklandı. Yeni koşular özgün temel ağırlıklardan başlıyor. Aşağıdaki eski iki rejimli eğitim komutları ayrı bir deney olarak korunuyor.
 
 Tohum 42 ile her koşu 12.494 eğitim metni, üç epoch ve 2.343 optimizasyon adımı kullandı. Artırımlı koşullarda 5.891 metne yazım gürültüsü uygulandı. En iyi checkpoint dört koşuda da üçüncü epoch’tan geldi.
 
 | Encoder | Eğitim | Temiz macro-F1 | Temiz accuracy | Gürültülü macro-F1 ortalaması | Kayıt |
 | --- | --- | ---: | ---: | ---: | --- |
-| BERTurk | Temiz | %90,14 | %90,13 | %89,70 | [Checkpoint bilgisi](results/encoders/berturk-clean-42/metadata.json) |
-| BERTurk | Gürültü artırımlı | %89,75 | %89,75 | %89,62 | [Checkpoint bilgisi](results/encoders/berturk-augmented-42/metadata.json) |
-| ELECTRA | Temiz | %90,38 | %90,39 | %89,85 | [Checkpoint bilgisi](results/encoders/electra-clean-42/metadata.json) |
-| ELECTRA | Gürültü artırımlı | %90,51 | %90,52 | %89,81 | [Checkpoint bilgisi](results/encoders/electra-augmented-42/metadata.json) |
+| BERTurk | Temiz | %90,14 | %90,13 | %89,70 | Checkpoint bilgisi (`results/encoders/berturk-clean-42/metadata.json`) |
+| BERTurk | Gürültü artırımlı | %89,75 | %89,75 | %89,62 | Checkpoint bilgisi (`results/encoders/berturk-augmented-42/metadata.json`) |
+| ELECTRA | Temiz | %90,38 | %90,39 | %89,85 | Checkpoint bilgisi (`results/encoders/electra-clean-42/metadata.json`) |
+| ELECTRA | Gürültü artırımlı | %90,51 | %90,52 | %89,81 | Checkpoint bilgisi (`results/encoders/electra-augmented-42/metadata.json`) |
 
 Dört checkpoint, 1.561 doğrulama metninden üretilen 20.293 eşleştirilmiş girdide FP32 ile puanlandı. Her model 11.624 benzersiz metin işledi. Gürültülü ortalamada on iki işlem ve doz koşuluna eşit ağırlık verildi.
 
@@ -95,7 +138,7 @@ Dört checkpoint, 1.561 doğrulama metninden üretilen 20.293 eşleştirilmiş g
 
 Her iki encoder için, temiz ve artırımlı eğitim arasındaki koşul bazlı macro-F1 farklarının %95 güven aralıkları sıfırı içeriyor. Bulgular tek eğitim tohumu ve ilk doğrulama kümesi için geçerlidir. Nihai test v2 eğitimi ve ayarların sabitlenmesini bekliyor.
 
-[Eğitim günlüğü](results/encoders/logs/seed42-20261211-211750.out.log) · [Koşul metrikleri](results/encoder_validation/report_cuda/metrics.csv) · [Eşleştirilmiş karşılaştırmalar](results/encoder_validation/report_cuda/comparisons.csv) · [Tahmin değişimleri](results/encoder_validation/report_cuda/prediction_flips.csv) · [Dayanıklılık grafiği](results/encoder_validation/report_cuda/robustness_curves.svg)
+Eğitim günlüğü (`results/encoders/logs/seed42-20261211-211750.out.log`) · Koşul metrikleri (`results/encoder_validation/report_cuda/metrics.csv`) · Eşleştirilmiş karşılaştırmalar (`results/encoder_validation/report_cuda/comparisons.csv`) · Tahmin değişimleri (`results/encoder_validation/report_cuda/prediction_flips.csv`) · Dayanıklılık grafiği (`results/encoder_validation/report_cuda/robustness_curves.svg`)
 
 ## Veri seti
 
@@ -114,7 +157,7 @@ Her iki encoder için, temiz ve artırımlı eğitim arasındaki koşul bazlı m
 - Karakter 3-gram veya 4-gram kümelerinin Jaccard benzerliği en az 0,50.
 - Her iki metinde en az üç farklı sözcük varken sözcük kümelerinin Jaccard benzerliği en az 0,70. Böylece sözcüklerin yer değiştirmesi de kapsanır.
 
-[İlk taramada](results/label_audit_20261220/similarity_summary.json) bölümler arasında 0,50 ve üzerinde 1.719 karakter 4-gram eşleşmesi vardı. Yeni kurallarla bu çiftlerin tamamı kendi gruplarında tutuldu. [Pilotta incelenmiş kaynakların kimlikleri](protocol/pilot_ids.json) üzerinden, insanın gördüğü 172 metnin grupları yalnızca eğitime ayrıldı. Pilot doğrulama grupları da test dışında tutuldu. Sınıf oranları gözetilerek 7.204 grup eğitime, 899 grup doğrulamaya ve 899 grup teste atandı. [v2 manifestosu](data/fsmtsad_v2/manifest.json) sayımları, eşikleri, tohumları ve SHA-256 değerlerini saklar. [Resmî arşiv sürümü](https://github.com/kevserbusrazumberoglu/FSMTSAD/tree/1279faaf05fb288734f0f666bce42a48f92c2932) sabittir.
+İlk taramada (`results/label_audit_20261220/similarity_summary.json`) bölümler arasında 0,50 ve üzerinde 1.719 karakter 4-gram eşleşmesi vardı. Yeni kurallarla bu çiftlerin tamamı kendi gruplarında tutuldu. [Pilotta incelenmiş kaynakların kimlikleri](protocol/pilot_ids.json) üzerinden, insanın gördüğü 172 metnin grupları yalnızca eğitime ayrıldı. Pilot doğrulama grupları da test dışında tutuldu. Sınıf oranları gözetilerek 7.204 grup eğitime, 899 grup doğrulamaya ve 899 grup teste atandı. v2 manifestosu (`data/fsmtsad_v2/manifest.json`) sayımları, eşikleri, tohumları ve SHA-256 değerlerini saklar. [Resmî arşiv sürümü](https://github.com/kevserbusrazumberoglu/FSMTSAD/tree/1279faaf05fb288734f0f666bce42a48f92c2932) sabittir.
 
 `verify` her bölüm çiftini yeniden tarar. Ham metinlerde grup, aile, normalize tam metin ve eşik üstü benzerlik kontrolleri vardır. Oluşturulan varyantlar dahil bütün değerlendirme girdilerinde ve eğitim artırımlarında normalize tam eşleşme de denetlenir. Bir çakışma varsa hazırlık durur. Kod, eğitimde gerçek girdileri doğrulama ve testin normalize metin özetlerine karşı tekrar denetler. Tahminde checkpoint’in eğitim ve doğrulama özetlerini kontrol eder. Rapor, farklı bir değerlendirme dosyasının tahminlerini reddeder.
 
@@ -130,7 +173,8 @@ Yayımlanan CSV’de satır bazında kaynak ve türetim kimliği bulunmadığın
 | ELECTRA artırımlı | `dbmdz/electra-base-turkish-cased-discriminator` | Yazım gürültüsüyle göreve ince ayar |
 | Llama | `llama3.1:8b` | Ollama, 8B Instruct, Q4_K_M, zero-shot |
 | DeepSeek | `deepseek-r1:8b-0528-qwen3-q4_K_M` | Ollama, 8B distilasyon, Q4_K_M, zero-shot |
-| OpenAI | `gpt-6-luna` | Responses API, zero-shot, reasoning effort `none` |
+| OpenAI GPT-OSS | `gpt-oss:20b` | Yerel Ollama, JSON şeması, `think=low`, zero-shot |
+| OpenAI GPT-6 Luna (isteğe bağlı) | `gpt-6-luna` | Responses API, zero-shot, reasoning effort `none` |
 | TypeSafe Jev 1.13 Free | `jev-1.13-free` | OpenCode, System One Choice, üç seçenekli karar, zero-shot |
 | Bilge | `BILGEM-AI/Bilge-9B-base` | Zero-shot metin tamamlama ile etiket puanlama |
 
@@ -158,13 +202,13 @@ Her test metninin bir temiz ve on iki bozulmuş girdisi vardır. Bu veri setinde
 - **Etiket denetimi** doğrulamadaki metinlerin duygu korumasını ölçer. İlk yan yana denetim ve yeni kör denetim ayrı tutulur. İnsan kararları, model eğitiminde kullanılan veri etiketlerini değiştirmez.
 - **Yazılım testleri**, etiket eşlemesini, gruplu bölmeyi, bozulma üretiminin tekrar edilebilirliğini ve LLM önbelleğinin kesintiden devamını sınar. Bilge giriş noktası ve GGUF istek biçimi taklit servisle sınanır. Küçük encoder eğitimleri gerçek ağırlıklarla checkpoint yazma yolunu doğrular.
 
-## Kör insan denetimi
+## FSMTSAD doğrulamasında tek kişilik kör denetim
 
-Denetim tamamlandı. 180 çiftin tamamında aynı duygu seçildi. Özgün metinlerde 152/180 karar (%84,4) veri etiketiyle örtüştü. Bunlar iki ayrı ölçümdür. [Ayrıntılı sonuçlar](results/audit_v2_human/README.md) tek değerlendiricinin kararlarını, koşul sayılarını ve karşılaştırmanın sınırlılıklarını içerir. Yapay zekâ sonuçları insan kararlarına eklenmedi.
+Denetim tamamlandı. 180 çiftin tamamında aynı duygu seçildi. Özgün metinlerde 152/180 karar (%84,4) veri etiketiyle örtüştü. Bunlar iki ayrı ölçümdür. Ayrıntılı sonuçlar (`results/audit_v2_human/README.md`) tek değerlendiricinin kararlarını, koşul sayılarını ve karşılaştırmanın sınırlılıklarını içerir. Yapay zekâ sonuçları insan kararlarına eklenmedi.
 
 ### Etiketleme yönergesi
 
-[Excel dosyasını aç](outputs/kor-denetim-v2/duygu_denetimi.xlsx). A sütunundaki tek metni oku ve B sütunundaki sarı hücreden baskın duyguyu seç. C sütunu isteğe bağlı notlar için. Metin ve kimlik sütunlarını değiştirme. Bir metnin diğer sürümünü aramadan, yalnızca ekrandaki ifadeye göre karar ver. Yazım hatasının kendisi olumsuz duygu sayılmaz.
+Excel dosyasını aç (`outputs/kor-denetim-v2/duygu_denetimi.xlsx`). A sütunundaki tek metni oku ve B sütunundaki sarı hücreden baskın duyguyu seç. C sütunu isteğe bağlı notlar için. Metin ve kimlik sütunlarını değiştirme. Bir metnin diğer sürümünü aramadan, yalnızca ekrandaki ifadeye göre karar ver. Yazım hatasının kendisi olumsuz duygu sayılmaz.
 
 | Seçim | Karar |
 | --- | --- |
@@ -234,7 +278,7 @@ Resmî dosyalar önceden indirildiyse `--model data/checkpoints/bilge-9b` seçen
 
 #### GGUF ve yerel pilot
 
-Kaiwen v0.2.0 Q4_K_M dönüşümünün 5,53 GB’lık dosyası `data/bilge/` altında. Boyutu ve SHA-256 özeti [model kaydında](data/bilge/provenance.json) yer alıyor. `orthography-bilge-9b:q4_k_m` etiketi, SHA-256 ile doğrulanan dosyadan Ollama Create API ile oluşturuldu. [GGUF kaynağı](https://huggingface.co/kaiwen-technologies/Kaiwen-Bilge-9B-base-GGUF) · [Ollama içe aktarma](https://docs.ollama.com/import)
+Kaiwen v0.2.0 Q4_K_M dönüşümünün 5,53 GB’lık dosyası `data/bilge/` altında. Boyutu ve SHA-256 özeti model kaydında (`data/bilge/provenance.json`) yer alıyor. `orthography-bilge-9b:q4_k_m` etiketi, SHA-256 ile doğrulanan dosyadan Ollama Create API ile oluşturuldu. [GGUF kaynağı](https://huggingface.co/kaiwen-technologies/Kaiwen-Bilge-9B-base-GGUF) · [Ollama içe aktarma](https://docs.ollama.com/import)
 
 ~~~powershell
 ollama create orthography-bilge-9b:q4_k_m -f data/bilge/Modelfile
@@ -243,11 +287,11 @@ ollama create orthography-bilge-9b:q4_k_m -f data/bilge/Modelfile
 
 Bu GGUF, `bilge` ön belirteçleyicisini tanıyan bir çalıştırıcı gerektiriyor. Kurulu Ollama 0.40.21 kayıt işlemini tamamladı, üretim çağrısı zaman aşımına uğradı. Ayrıca Ollama 0.40.18 ile gelen ayrı llama.cpp çalıştırıcısı, `bilge` ön belirteçleyicisini tanımadığını bildirdi. [Bilge ön belirteçleyici desteği](https://github.com/ggml-org/llama.cpp/pull/34408)
 
-Ayrı CPU pilotunda aynı Kaiwen dosyası `llama-bpe` ön belirteçleyici seçeneğiyle açıldı. Bu iki ayırma kuralının farklı davrandığı kesme işaretli örüntüler, kontrol edilen 13 benzersiz pilot isteminde yoktu. Dört örnekte ortak Türkçe görev istemi, JSON şeması, 1.024 token bağlam ve sıcaklık 0 kullanıldı. Üç temiz örneğin tahmini sırasıyla `positive`, `negative`, `neutral` oldu. %20 ASCII koşulundaki nötr örnek de `neutral` döndü. Dört yanıt veri seti etiketiyle eşleşti. Bu küçük örneklem çalıştırma kontrolü içindir. [Ham yanıtlar](results/bilge_smoke/standalone_examples.jsonl) · [Pilot ayarları](results/bilge_smoke/standalone_examples.meta.json)
+Ayrı CPU pilotunda aynı Kaiwen dosyası `llama-bpe` ön belirteçleyici seçeneğiyle açıldı. Bu iki ayırma kuralının farklı davrandığı kesme işaretli örüntüler, kontrol edilen 13 benzersiz pilot isteminde yoktu. Dört örnekte ortak Türkçe görev istemi, JSON şeması, 1.024 token bağlam ve sıcaklık 0 kullanıldı. Üç temiz örneğin tahmini sırasıyla `positive`, `negative`, `neutral` oldu. %20 ASCII koşulundaki nötr örnek de `neutral` döndü. Dört yanıt veri seti etiketiyle eşleşti. Bu küçük örneklem çalıştırma kontrolü içindir. Ham yanıtlar (`results/bilge_smoke/standalone_examples.jsonl`) · Pilot ayarları (`results/bilge_smoke/standalone_examples.meta.json`)
 
-Ollama pilotu için `llama-bpe` kullanan AKYWorks Q4_K_M dönüşümü `orthography-bilge-9b-compat:q4_k_m` etiketiyle kaydedildi. Kaynak, GGUF SHA-256 ve Ollama manifest özeti [uyumluluk kaydında](data/bilge/provenance_compat.json) yer alıyor. [AKYWorks dönüşümü ve belirteçleme farkı](https://huggingface.co/AKYWorks/AKYWorks-Bilge-9B-Base-GGUF)
+Ollama pilotu için `llama-bpe` kullanan AKYWorks Q4_K_M dönüşümü `orthography-bilge-9b-compat:q4_k_m` etiketiyle kaydedildi. Kaynak, GGUF SHA-256 ve Ollama manifest özeti uyumluluk kaydında (`data/bilge/provenance_compat.json`) yer alıyor. [AKYWorks dönüşümü ve belirteçleme farkı](https://huggingface.co/AKYWorks/AKYWorks-Bilge-9B-Base-GGUF)
 
-Ollama 0.40.21, `data/fsmtsad_smoke` doğrulama pilotunda üç kaynak metnin temiz ve 12 bozulma koşulunu işledi. 39 koşul satırı 13 benzersiz girdi içeriyordu. Tüm JSON etiketleri geçerliydi ve veri setindeki etiketlerle eşleşti. Metnin gerçekten düzenlendiği 15 koşul satırında temiz girdiye göre tahmin değişmedi. Üç kaynak metinlik bu çalışma, yerel model yükleme ve değerlendirme zincirini doğrulayan bir işlev testidir. [Pilot özeti](results/bilge_smoke/ollama_compat_status.json) · [Tüm tahminler](results/bilge_smoke/ollama_compat_validation.jsonl) · [Ayarlar](results/bilge_smoke/ollama_compat_validation.meta.json) · [Örnek ham yanıtlar](results/bilge_smoke/ollama_compat_examples.jsonl)
+Ollama 0.40.21, `data/fsmtsad_smoke` doğrulama pilotunda üç kaynak metnin temiz ve 12 bozulma koşulunu işledi. 39 koşul satırı 13 benzersiz girdi içeriyordu. Tüm JSON etiketleri geçerliydi ve veri setindeki etiketlerle eşleşti. Metnin gerçekten düzenlendiği 15 koşul satırında temiz girdiye göre tahmin değişmedi. Üç kaynak metinlik bu çalışma, yerel model yükleme ve değerlendirme zincirini doğrulayan bir işlev testidir. Pilot özeti (`results/bilge_smoke/ollama_compat_status.json`) · Tüm tahminler (`results/bilge_smoke/ollama_compat_validation.jsonl`) · Ayarlar (`results/bilge_smoke/ollama_compat_validation.meta.json`) · Örnek ham yanıtlar (`results/bilge_smoke/ollama_compat_examples.jsonl`)
 
 ~~~powershell
 # Model etiketi henüz kayıtlı değilse
@@ -255,6 +299,23 @@ ollama pull hf.co/AKYWorks/AKYWorks-Bilge-9B-Base-GGUF:Q4_K_M
 ollama create orthography-bilge-9b-compat:q4_k_m -f protocol/Modelfile.bilge-compat
 
 & $Python -m robustness llm --data data/fsmtsad_smoke --system bilge --bilge-ollama --model orthography-bilge-9b-compat:q4_k_m --ollama-context 1024 --split validation --output results/pilot/bilge-compat.jsonl
+~~~
+
+### Yerel GPT-OSS 20B
+
+[`gpt-oss:20b`](https://ollama.com/library/gpt-oss:20b) ağırlıkları Ollama ile indirilir. İndirmeden sonra sınıflandırma `127.0.0.1:11434/api/chat` üzerinden bilgisayarda yapılır. Bu yol OpenAI API anahtarı kullanmaz. `--system gpt-oss` yerel modele, `--system openai` ayrı bir ücretli GPT-6 Luna deneyine aittir.
+
+Pilot ortak Türkçe görev tanımını, üç sınıfı ve JSON şemasını kullanır. GPT-OSS için [düşünme düzeyi](https://docs.ollama.com/capabilities/thinking) `low`, toplam üretim sınırı 768 token olarak ayarlanır. Yalnızca son yanıttaki `label` değerlendirilir. Modelin ara muhakemesi kaydedilmez. Model özeti, Ollama sürümü ve deney ayarları `gpt-oss.meta.json` içinde bulunur.
+
+21 Aralık 2026’daki yerel denemede Ollama 0.40.21 ile MXFP4 sürümü kullanıldı. İlk yükleme ve yapay örnek kontrolü 69,2 saniye sürdü. Ardından 40 benzersiz doğrulama metni tek işçiyle 176,9 saniyede işlendi. Girdi başına ortalama süre 4,42 saniyeydi. Tüm istekler normal biçimde sonlandı ve 78 koşul satırının tamamına geçerli bir etiket atandı. Yapay örnek puanlara dahil edilmedi.
+
+Önceki pilot klasörü hazırsa yalnızca GPT-OSS’u eklemek için proje kökünde şu komutları çalıştırın. Diğer modellerin kaydedilmiş tahminleri yeniden kullanılır.
+
+~~~powershell
+$Python = ".\.venv-research\Scripts\python.exe"
+ollama pull gpt-oss:20b
+& $Python -X utf8 -m scripts.llm_pilot --local gpt-oss
+& $Python -X utf8 -m scripts.llm_pilot --summarize
 ~~~
 
 ### OpenCode üzerinden ücretsiz Jev 1.13
@@ -292,12 +353,14 @@ Birincil tahmin API’nin seçtiği etikettir. Olasılıklar, güven değeri ve 
 Varsayılan bölüm `validation`. Nihai testi yalnızca ayarları sabitledikten sonra açıkça `--split test` ile çalıştırın. Aşağıdaki BERTurk örneğini her encoder ve tohum için tekrarlayın. LLM’lerde aynı çıktı yoluyla ikinci kez çalıştırmak kaydedilmiş girdilerden devam eder. `--limit` yalnızca yeni çağrıları sınırlar. GPT-6 Luna çağrısında `OPENAI_API_KEY` ortam değişkeni kullanılır.
 
 ~~~powershell
-& $Python -m robustness predict --data data/fsmtsad_v2 --split test --model-dir results/encoders_v2/berturk-clean-42 --output results/predictions_v2/berturk-clean-42.jsonl
+& $Python -m robustness predict --data data/fsmtsad_v2 --split test --model-dir results/six_v1/berturk-clean-42 --output results/predictions_v2/berturk-clean-42.jsonl
 ollama pull llama3.1:8b
 ollama pull deepseek-r1:8b-0528-qwen3-q4_K_M
 & $Python -m robustness llm --data data/fsmtsad_v2 --split test --system llama --output results/predictions_v2/llama.jsonl
 & $Python -m robustness llm --data data/fsmtsad_v2 --split test --system deepseek --output results/predictions_v2/deepseek.jsonl
-& $Python -m robustness llm --data data/fsmtsad_v2 --split test --system openai --output results/predictions_v2/openai.jsonl
+& $Python -m robustness llm --data data/fsmtsad_v2 --split test --system gpt-oss --output results/predictions_v2/gpt-oss.jsonl
+# İsteğe bağlı ücretli GPT-6 Luna deneyi
+# & $Python -m robustness llm --data data/fsmtsad_v2 --split test --system openai --output results/predictions_v2/openai.jsonl
 & $Python -m robustness llm --data data/fsmtsad_v2 --split test --system jev --output results/predictions_v2/jev-free.jsonl
 & $BilgePython -m robustness llm --data data/fsmtsad_v2 --split test --system bilge --output results/predictions_v2/bilge.jsonl
 & $Python -m robustness report --data data/fsmtsad_v2 --split test --predictions "results/predictions_v2/*.jsonl" --output results/report_v2
@@ -309,8 +372,8 @@ Rapor `metrics.csv`, `comparisons.csv`, `prediction_flips.csv`, `robustness_curv
 ## Sıradaki işler
 
 1. İnsan denetiminde veri etiketiyle ayrışan 28 örneği hata analizinde incelemek. Ana değerlendirmede yayımlanmış etiketleri sabit tutmak.
-2. v2 bölmesiyle dört encoder koşulunu temel ağırlıklardan 42 tohumuyla yeniden eğitmek. Hesaplama elverdiğinde aynı deneyleri 43 ve 44 ile tekrarlamak.
+2. Dış pilotu genişletirken nötr ve belirsiz kararlarını ayıran örnekleri yönergeye eklemek. Yeni örneklemi ve karar kurallarını yeni model sonuçlarına bakmadan sabitlemek. Mevcut iki formu ve 300 kaynak etiketini korumak.
 3. Bilge için nihai karşılaştırmada kullanılacak ağırlıkları, ön belirteçleyiciyi ve kod çözme yöntemini doğrulama kümesinde sabitlemek.
-4. Pilotun ardından doğrulama kapsamını büyütmek. GPT erişimi sağlanırsa aynı doğrulama örnekleriyle denemek. Ayarlar sabitlenince ortak test kümesinde dört encoder koşulunu, erişilebilen dil modellerini ve Jev karar modelini değerlendirmek.
+4. Pilotun ardından doğrulama kapsamını büyütmek. GPT-6 Luna erişimi sağlanırsa aynı doğrulama örnekleriyle ayrı bir deney yapmak. Ayarlar sabitlenince ortak test kümesinde dört encoder koşulunu, erişilebilen dil modellerini ve Jev karar modelini değerlendirmek.
 5. Model ve doz bazında performans farklarını, güven aralıklarını ve tahmini değiştiren örnekleri analiz etmek. Bulguları ders raporu, sunum ve olası bir makale için hazırlamak.
 

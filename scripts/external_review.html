@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'">
+<title>Türkçe duygu değerlendirmesi</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:790px;padding:6vh 22px;background:#f4f5ef;color:#132f42;font:16px/1.48 'Segoe UI',sans-serif}
+header,footer,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{font-weight:700}small,#msg{color:#465f6b}
+h1{font:600 29px/1.25 Georgia,serif;margin:26px 0 14px}progress{width:100%;height:10px;accent-color:#027266}
+article{background:white;border:1px solid #d5e1df;border-top:4px solid #027266;border-radius:6px;padding:24px;margin:22px 0}
+#text{white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0;font:23px/1.55 Georgia,serif;min-height:110px}
+button,label{font:600 15px 'Segoe UI',sans-serif;background:white;border:1px solid #a8c0c3;border-radius:6px;color:#113947;padding:11px 13px;cursor:pointer}
+button:hover,label:hover{border-color:#026759;background:#e0f4ef}button:focus-visible{outline:3px solid #d59543}
+button[aria-pressed=true],#save{background:#00665b;color:white}button:disabled{opacity:.5;cursor:default}
+#options{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0 8px}
+footer{margin:24px 0 14px;border-top:1px solid #cddad7;padding-top:18px}
+#msg{min-height:24px;margin:10px 0}summary{cursor:pointer}b{color:#00665b}
+@media(max-width:550px){#options{grid-template-columns:1fr 1fr}#text{font-size:20px}article{padding:16px}body{padding:20px 14px}}
+</style>
+<header><span id="form"></span><span id="count"></span></header>
+<progress id="bar" value="0"></progress>
+<h1>Yorumun genel duygusu nedir?</h1>
+<details><summary>Değerlendirme yönergesi</summary>
+<p>Metni yazıldığı biçimiyle tek başına değerlendir. Yazım kalitesini puanlama. Baskın bir duygu yoksa <b>Nötr</b>, karar vermek için bağlam yetmiyorsa <b>Belirsiz</b> seç. İki oturumu ayrı zamanlarda yap. Diğer değerlendiricinin kararlarına ve model tahminlerine bakma.</p>
+<p>Kararını seç ve İleri düğmesine bas. Klavyede 1-4 ve yön tuşlarını kullanabilirsin. Ara verdiğinde JSON dosyasını indir. Kaldığın yerden sürdürmek için bu formda aynı dosyayı aç. Yanıtların tarayıcıda yerel olarak saklanır. Form dışarı veri göndermez.</p>
+</details>
+<article><small id="position"></small><div id="text"></div>
+<div id="options">
+<button data-val="negative">1 · Olumsuz</button><button data-val="neutral">2 · Nötr</button>
+<button data-val="positive">3 · Olumlu</button><button data-val="uncertain">4 · Belirsiz</button>
+</div>
+</article>
+<nav><button id="prev">← Önceki</button><button id="missing">İlk boş yanıt</button><button id="next">İleri →</button></nav>
+<p id="msg" role="status"></p>
+<footer><label for="load">Yedekten devam et</label><input id="load" hidden type="file" accept=".json"><button id="save">Yanıtları indir</button></footer>
+<small>İndirilen dosya metinleri içermez. Tamamlanmış dosyayı değerlendirmenin sonunda araştırmacıya ilet.</small>
+<script>
+"use strict";
+const packet=/*PACKET*/null;
+const el=id=>document.getElementById(id), choices=Array.from(document.querySelectorAll("[data-val]"));
+const {items,form,reviewer}=packet, N=items.length,K="review:"+form, allowed=choices.map(b=>b.dataset.val);
+const ids=new Set(items.map(x=>x.id));
+let answers={},pos=0;
+function valid(x){return x && x.form===form&&x.reviewer===reviewer&&x.answers&&Object.entries(x.answers).every(([k,v])=>ids.has(k)&&allowed.includes(v))}
+function serialize(){return JSON.stringify({reviewer,form,answers,pos})}
+function draw(note=""){
+ let n=Object.keys(answers).length;
+ el("form").textContent="DUYGU DENETİMİ   /   "+reviewer;el("bar").max=N;el("bar").value=n;
+ el("count").textContent=n+" / "+N+" karar";
+ el("position").textContent="Oturum "+(pos<N/2?1:2)+" / 2    •    Yorum "+(pos%(N/2)+1)+" / "+N/2;
+ el("text").textContent=items[pos].text;
+ for(const b of choices)b.setAttribute("aria-pressed",String(answers[items[pos].id]===b.dataset.val));
+ el("prev").disabled=pos===0;el("next").disabled=pos===N-1;el("missing").disabled=n===N;
+ el("save").textContent=n===N?"Tamamlanmış yanıtları indir":"Yedek indir";
+ el("msg").textContent=note||(n===N?"Tüm kararlar kaydedildi. Son dosyayı indir.":"");
+ try{localStorage.setItem(K,serialize())}catch{el("msg").textContent="Tarayıcı yerel kayda izin vermedi. Ara vermeden önce yedek indir."}
+}
+function move(d){
+ if(pos+d<0||pos+d>=N)return;
+ if(d===1&&pos===N/2-1&&!confirm("İlk oturumun sonundasın. Önce yedeğini indirip ara vermen önerilir. İkinci oturuma geçilsin mi?"))return;
+ pos+=d;draw()
+}
+function restore(x){
+ if(!valid(x))throw Error();
+ answers=x.answers;pos=Number.isInteger(x.pos)&&x.pos>=0&&x.pos<N?x.pos:0
+}
+try{const cached=localStorage.getItem(K);if(cached)restore(JSON.parse(cached))}catch{}
+for(const b of choices)b.onclick=()=>{answers[items[pos].id]=b.dataset.val;draw()};
+el("prev").onclick=()=>move(-1);el("next").onclick=()=>move(1);
+el("missing").onclick=()=>{let j=items.findIndex(x=>!answers[x.id]);if(j>=0){pos=j;draw()}};
+el("save").onclick=()=>{
+ const link=document.createElement("a");link.href=URL.createObjectURL(new Blob([serialize()],{type:"application/json"}));
+ link.download="duygu_"+reviewer+"_"+Object.keys(answers).length+".json";link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000)
+};
+el("load").onchange=async e=>{
+ try{const x=JSON.parse(await e.target.files[0].text());if(!valid(x))throw Error();
+ if(Object.keys(answers).length&&!confirm("Yedek, tarayıcıdaki kararların yerini alsın mı?"))return;
+ restore(x);draw("Yedek yüklendi.")}catch{el("msg").textContent="Bu form için geçerli bir JSON yedeği seç."}finally{e.target.value=""}
+};
+document.addEventListener("keydown",e=>{if(e.altKey||e.ctrlKey||e.metaKey)return;
+ if(/^[1-4]$/.test(e.key))choices[Number(e.key)-1].click();
+ if(e.key==="ArrowLeft")move(-1);if(e.key==="ArrowRight")move(1)});
+draw();
+</script>
+</html>

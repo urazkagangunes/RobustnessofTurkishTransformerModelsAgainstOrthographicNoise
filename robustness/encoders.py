@@ -5,6 +5,8 @@ from pathlib import Path
 from .common import ENCODERS, LABELS, read_rows, sha256, verify_files, write_json, write_rows
 from .leakage import check_training
 from .noise import augment
+from .transfer import TRANSFER_ARMS, load_arm
+from . import tweet
 
 
 def train(args):
@@ -37,11 +39,23 @@ def train(args):
     train_texts = [row["text"] for row in raw_train]
     if args.regime == "augmented":
         train_texts = [augment(row["text"], args.seed, row["row_id"]) for row in raw_train]
+    if args.regime in TRANSFER_ARMS:
+        if manifest.get("protocol") != "grouped-v2":
+            raise ValueError("Transfer arms require grouped-v2")
+        train_texts, edit_digest = load_arm(raw_train, args.regime, args.seed, args.data, args.bundle)
     if manifest.get("protocol") == "grouped-v2":
         check_training(train_texts, set(read_rows(args.data / "reserved.jsonl")))
     augmented_count = sum(text != row["text"] for text, row in zip(train_texts, raw_train))
     set_seed(args.seed)
     model_id = args.base_model or ENCODERS[args.encoder]
+    is_tweet = args.encoder == tweet.NAME
+    if is_tweet:
+        model_id = str(args.base_model or tweet.BASE)
+        source_hash = tweet.verify_base(model_id)
+        args.max_length = min(args.max_length, tweet.MAX_LENGTH)
+        args.revision = tweet.REVISION
+        if manifest.get("protocol") == "grouped-v2":
+            check_training(tweet.model_inputs(train_texts, args.encoder), set(read_rows(args.data / "reserved.jsonl")))
     labels = dict(enumerate(LABELS))
     label_ids = {label: idx for idx, label in labels.items()}
     config = AutoConfig.from_pretrained(model_id, revision=args.revision, num_labels=len(labels),
@@ -62,6 +76,11 @@ def train(args):
         "torch": str(torch.__version__), "transformers": transformers.__version__,
         "python": platform.python_version(), "device": torch.cuda.get_device_name(0) if cuda else "cpu",
     }
+    if is_tweet:
+        settings.update(preprocessing=tweet.PREPROCESS, source_sha256=source_hash)
+    if args.regime in TRANSFER_ARMS:
+        settings.update(augmentation="transfer-v2", augmentation_sha256=edit_digest,
+                        bundle_sha256=sha256(args.bundle / "manifest.json"))
     checkpoints = output / "checkpoints"
     checkpoint = None
     if args.resume and settings_file.exists():
@@ -72,11 +91,14 @@ def train(args):
             checkpoint = get_last_checkpoint(str(checkpoints))
 
     tokenizer = AutoTokenizer.from_pretrained(model_id, revision=revision)
-    model = AutoModelForSequenceClassification.from_pretrained(model_id, config=config, revision=revision)
+    model = AutoModelForSequenceClassification.from_pretrained(
+        model_id, config=config, revision=revision, **({"use_safetensors": False, "weights_only": True} if is_tweet else {}))
+    if is_tweet and (len(tokenizer) != config.vocab_size or tokenizer.pad_token_id != config.pad_token_id):
+        raise ValueError("Unexpected TurkishBERTweet tokenizer")
 
     class EncodedDataset(torch.utils.data.Dataset):
         def __init__(self, texts, rows):
-            self.encodings = tokenizer(texts, truncation=True, max_length=args.max_length)
+            self.encodings = tokenizer(tweet.model_inputs(texts, args.encoder), truncation=True, max_length=args.max_length)
             self.labels = [label_ids[row["label"]] for row in rows]
 
         def __len__(self):
@@ -143,7 +165,8 @@ def predict(args):
     with torch.inference_mode():
         for start in range(0, len(texts), args.batch_size):
             batch = texts[start:start + args.batch_size]
-            tokens = tokenizer(batch, padding=True, truncation=True, max_length=metadata["max_length"],
+            tokens = tokenizer(tweet.model_inputs(batch, metadata["encoder"]), padding=True,
+                               truncation=True, max_length=metadata["max_length"],
                                return_tensors="pt").to(device)
             ids = model(**tokens).logits.argmax(dim=-1).tolist()
             predicted.update((text, LABELS[idx]) for text, idx in zip(batch, ids))

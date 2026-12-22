@@ -10,12 +10,14 @@ LABELS = ("negative", "neutral", "positive")
 ENCODERS = {
     "berturk": "dbmdz/bert-base-turkish-cased",
     "electra": "dbmdz/electra-base-turkish-cased-discriminator",
+    "turkishbertweet": "VRLLab/TurkishBERTweet",
 }
 BILGE_MODEL = "BILGEM-AI/Bilge-9B-base"
 JEV_FREE_MODEL = "jev-1.13-free"
 LLMS = {
     "llama": ("ollama", "llama3.1:8b"),
     "deepseek": ("ollama", "deepseek-r1:8b-0528-qwen3-q4_K_M"),
+    "gpt-oss": ("ollama", "gpt-oss:20b"),
     "openai": ("openai", "gpt-6-luna"),
     "bilge": ("transformers", BILGE_MODEL),
     "jev": ("opencode", JEV_FREE_MODEL),

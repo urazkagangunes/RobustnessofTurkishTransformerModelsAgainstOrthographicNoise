@@ -7,3 +7,7 @@ __pycache__/
 data/
 results/
 outputs/
+tmp/
+*.safetensors
+pytorch_model.bin
+*.gguf

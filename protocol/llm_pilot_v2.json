@@ -96,6 +96,59 @@
         "repeat/20": 0.388889
       }
     },
+    "gpt-oss": {
+      "model": "gpt-oss:20b",
+      "response_model": "gpt-oss:20b",
+      "requests": 40,
+      "digest": "f38aa0c53da5f8c49d08c43a99df24ff53167fe68e24664a7777288e7656fdfe",
+      "quantization": "MXFP4",
+      "ollama_version": "0.40.21",
+      "num_ctx": 1024,
+      "thinking": "low",
+      "max_output_tokens": 768,
+      "clean_correct": 3,
+      "clean_predictions": {
+        "neutral": 5,
+        "negative": 1
+      },
+      "valid": 78,
+      "edited_correct": 28,
+      "edited_flips": 14,
+      "unique_changes_by_kind": {
+        "repeat": {
+          "lost": 1,
+          "still_wrong": 2
+        },
+        "ascii": {
+          "still_wrong": 1
+        },
+        "delete": {
+          "still_wrong": 1,
+          "corrected": 1
+        },
+        "insert": {
+          "corrected": 3
+        }
+      },
+      "unique_edited_correct": 21,
+      "unique_edited_flips": 9,
+      "clean_macro_f1": 0.412698,
+      "mean_noisy_macro_f1": 0.494709,
+      "noisy_macro_f1": {
+        "ascii/5": 0.412698,
+        "ascii/10": 0.388889,
+        "ascii/20": 0.388889,
+        "delete/5": 0.412698,
+        "delete/10": 0.555556,
+        "delete/20": 0.533333,
+        "insert/5": 0.666667,
+        "insert/10": 0.822222,
+        "insert/20": 0.822222,
+        "repeat/5": 0.277778,
+        "repeat/10": 0.266667,
+        "repeat/20": 0.388889
+      }
+    },
     "jev": {
       "model": "jev-1.13-free",
       "response_model": "jev-1.13-free",

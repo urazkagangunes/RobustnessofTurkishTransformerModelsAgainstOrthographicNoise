@@ -1,0 +1,4 @@
+-r requirements.txt
+NlpToolkit-MorphologicalAnalysis==1.0.52
+NlpToolkit-Dictionary==1.0.38
+setuptools==80.9.0

@@ -139,6 +139,8 @@ def summarize():
             raise ValueError(f"Unexpected pilot settings for {name}")
         info = {k: meta[k] for k in ("model", "response_model", "requests", "digest", "quantization",
                                       "ollama_version", "num_ctx", "authentication", "transport") if k in meta}
+        if name == "gpt-oss":
+            info.update(thinking=meta["thinking"], max_output_tokens=meta["max_output_tokens"])
         if name == "jev":
             db_path = Path(meta["prediction_path"]).with_suffix(".sqlite3")
             with closing(sqlite3.connect(db_path.as_uri() + "?mode=ro", uri=True)) as db:
@@ -162,7 +164,7 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     actions = cli.add_mutually_exclusive_group()
     actions.add_argument("--check", action="store_true", help="Only verify the reviewed 40-input sample")
-    actions.add_argument("--local", choices=("bilge", "llama", "deepseek"))
+    actions.add_argument("--local", choices=("bilge", "llama", "deepseek", "gpt-oss"))
     actions.add_argument("--summarize", action="store_true", help="Score all completed runs locally")
     cli.add_argument("--workers", type=int, choices=range(1, 41), default=1)
     options = cli.parse_args()
