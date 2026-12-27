@@ -1,8 +1,8 @@
 # Robustness of Turkish Transformer Models Against Orthographic Noise
 
-**Uraz Kağan Güneş · Deep Learning · Fall 2026**
+**Uraz Kağan Güneş 
 
-Research code, protocols and aggregate results · Updated 27 December 2026
+Research code, protocols and aggregate results 
 
 How should a Turkish sentiment classifier handle spelling errors? We study two decisions for three-way classification (negative, neutral, positive).
 
