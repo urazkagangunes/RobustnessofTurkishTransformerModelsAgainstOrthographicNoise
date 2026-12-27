@@ -1,9 +1,5 @@
 # Robustness of Turkish Transformer Models Against Orthographic Noise
 
-**Uraz Kağan Güneş 
-
-Research code, protocols and aggregate results 
-
 How should a Turkish sentiment classifier handle spelling errors? We study two decisions for three-way classification (negative, neutral, positive).
 
 1. **How should a fixed training budget be distributed?** We hold the training texts, character positions and number of edits constant. Only the probabilities of the four operations change. On 765 screened reviews, detector-weighted augmentation scored **0.35 macro-F1 points below** uniform augmentation with BERTurk. The paired 95% interval spans zero.
