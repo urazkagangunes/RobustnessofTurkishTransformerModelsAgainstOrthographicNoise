@@ -73,7 +73,7 @@ def main():
     groups={"policies":{m:list(arms(m)) for m in MODELS},"conditions":list(PANELS),
             "matched":["original",*MATCHED],"seeds":SEEDS,"classes":LABELS,
             "grid_order":["original",*GRID],"insertions":list(cells),"external":["proposal","raw"],
-            "pairs":[["A","D"],["A","guard"],["D","guard"]],
+            "pairs":[["A","D"],["A","guard"],["D","guard"],["B","C"]],
             "transition_types":["same_correct","same_incorrect","harmed","helped","changed_incorrect"],
             "joint_bins":["both_correct","neither_correct","lost","gained"],
             "guard_bins":["D_harm_blocked","D_harm_retained","D_gain_blocked","D_gain_retained"]}
@@ -128,8 +128,15 @@ def main():
         new=corrected(m,refs['test'],test,cells)
         out['replacement']=matrices(y,new,g)
         my,mg=matched_y,matched_g
-        pred={a:np.stack([test[a][MATCHED[0]][:,:,0]]+[test[a][k][:,:,1] for k in MATCHED],axis=2) for a in ("A","D","guard")}
+        pred={a:np.stack([test[a][MATCHED[0]][:,:,0]]+[test[a][k][:,:,1] for k in MATCHED],axis=2)
+              for a in ("A","B","C","D","guard")}
         kept={a:(x==my[:,None,None]).all(2) for a,x in pred.items()}
+        for a,hit in kept.items():
+            require(all(np.array_equal(test[a][k][:,:,0],pred[a][:,:,0]) for k in MATCHED),
+                    "Original prediction differs between matched conditions")
+            row,=[r for r in tables["joint"] if r["model"]==m and r["arm"]==a]
+            require(hit.shape==(1447,3) and abs(hit.mean()-float(row["all_correct"]))<1e-12,
+                    "Joint accuracy differs from archived results")
         out["transitions"]=np.stack([transitions(pred[a],pred[b],my,mg) for a,b in groups["pairs"]],2)
         def joint(a,b):
             x,z=kept[a],kept[b]

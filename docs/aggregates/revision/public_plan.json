@@ -1,0 +1,34 @@
+{
+  "key": "public-trsa-v1-exploratory-20261227",
+  "public_sha256": "9a4ed0fdb4ae45f2d16322d9b459b4e924c39b2c18c43c29378adc417d966589",
+  "scope": "exploratory; no retraining or human reference",
+  "primary": "400 per source class x comma status, blind to screen, 800 shortlisted per cell",
+  "challenge": "from remaining groups, min(60, smallest cell) per class x comma x screen; 160 shortlisted per cell",
+  "outcome": "source-label macro-F1 on raw reviews, per seed then averaged",
+  "policies": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "guard"
+  ],
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "differences": [
+    "C-B",
+    "C-A",
+    "D-A",
+    "guard-D",
+    "guard-A"
+  ],
+  "resampling": "10000 paired draws within design cells, preserving all seeds, seed 20261222; descriptive percentile intervals only",
+  "units": "unique normalized public text, exclude prior groups, no pooling the two samples",
+  "screen": "original 50 mappings",
+  "length": [
+    25,
+    240
+  ]
+}

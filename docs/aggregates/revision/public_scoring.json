@@ -1,0 +1,35 @@
+{
+  "plan_sha256": "69d408b5a68d119f4d8b6d910cf6b73e01bd45e5b2a535281b0b03accfb752f3",
+  "panel_sha256": "767cbb1ee39535edb1a79bbef85ed35454c33be8a8eddaf0210957484e0057ad",
+  "code": {
+    "revision\\public_score.py": "6da5f6bb3b1d86a5866a2106bd237e283e183ed3f0905858a0ae3faccd0c2644",
+    "scripts\\phase2_benchmark.py": "e044d55c1230e86e3b0627ebf57145617dc6222e04b738df98256414e791fb16",
+    "scripts\\score_transfer.py": "fddb31c3613006764fbee91fe461988ed53fd778eaebeb2d0700a9f8603a1e35",
+    "robustness\\transfer.py": "30cbdfa76b87454dcf4de7c8b91d8987ecb51fa1ee7c3073f5be49522c4eea01",
+    "scripts\\prepare_transfer.py": "ed277b52e03741bb5c63dd5b8c2f352494fc4e9a9766795f66da3b79f93ce090"
+  },
+  "archive_sha256": "5759e888ecbe145c5f1f47aaa2c4df789edaff5ec0114faf87b089bd02735d3a",
+  "predictions": {
+    "42-A.npz": "39e40b3c68720b70fa5257d4b8354ba18782cebda6e84583a567375adc5565d5",
+    "42-B.npz": "7e517dd9be5dc047f6ceb1af20bf4ea4204a519a549dc14c73fa618f4a24c823",
+    "42-C.npz": "82b8bca8ba11c1f8a4305bebe630f87770c0382898e981261fec102af48ff668",
+    "43-A.npz": "d8b864dd7ac9a126c736f0cc9983ea99cd648f65114d787897416c0f1b42fcec",
+    "43-B.npz": "b01e2a86ed155a689b3ec7cc65a276a2c4a51f9215363863e9af33958140b5ee",
+    "43-C.npz": "9ace56b6246f9c74936c08af8628d2c58ff4a3725c929d2f91b06a2fad6658a7",
+    "44-A.npz": "72bbfbc7d6ce6ec0625e26246cf6cb2649335807469b03f508d74538737df829",
+    "44-B.npz": "719dbca22aaf0ec1086fe2377dc9d2684bc64997d804bdb64da1f2a0ce8bac15",
+    "44-C.npz": "8bb02078288fc7cb81a7ea2b02e1bdedc8761f1df403f2afe61427febc92f0ac"
+  },
+  "policies": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "guard"
+  ],
+  "labels": [
+    "negative",
+    "neutral",
+    "positive"
+  ]
+}

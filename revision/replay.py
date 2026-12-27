@@ -132,6 +132,7 @@ def reviewed(m,data,out):
                         **contrast(s[x],s[y],np.ones(1))))
 
 def repair(m,data,out):
+    require(["B","C"] in LAYOUT["pairs"],"Missing matched B to C counts. Rebuild with revision.reduce.")
     j=data["joint"].astype(float)
     t=data["transitions"].astype(float)
     g=resample(len(j))
@@ -146,6 +147,12 @@ def repair(m,data,out):
         assert (u.sum(-1)==size[:,None]).all()
         out["joint_pairs"].append(dict(model=m,contrast=dst+"-"+src,**dict(zip(LAYOUT["joint_bins"],u.sum((0,1)).astype(int))),
                                         **gap(u[:,:,3]-u[:,:,2])))
+        if (src,dst)==("B","C"):
+            result=out["joint_pairs"][-1]
+            net=(result["gained"]-result["lost"])/(size.sum()*len(LAYOUT["seeds"]))
+            require(abs(net-result["delta"])<1.e-12,"B to C denominator mismatch")
+            print(f"{m} C-B joint: {result['gained']} gained, {result['lost']} lost, "
+                  f"{100*net:+.2f} [{100*result['low']:+.2f}, {100*result['high']:+.2f}] pp")
         for label,idx in [("original",[0]),("variants",[1,2,3,4])]+[(k,[i]) for i,k in enumerate(LAYOUT["matched"]) if i]:
             v=t[:,:,z][:,:,idx].sum(2)
             assert (v.sum(-1)==len(idx)*size[:,None]).all()

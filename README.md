@@ -8,7 +8,9 @@ Bu çalışma, Türkçe metinlerdeki yazım bozulmalarının üç sınıflı duy
 
 [Toplu sonuçlar ve tablo üretimi](docs/aggregates/README.md) · [Deney protokolü](protocol/phase2_v1.json) · [Ek analiz kodu](revision/)
 
-31 CSV dosyası, ana karşılaştırmaları ve ek duyarlılık analizlerini içeriyor. Birincil testte 765 taranmış yorumun kaynak etiketleri korundu. 175 yorum çiftine ait insan değerlendirmeleri, ana örneklemden rastgele seçilen 120 çift ve ayrıca seçilen 55 tanısal çift için ayrı incelendi. Ham yorumlar, doldurulmuş formlar ve tekil tahminler paylaşılmıyor.
+35 CSV dosyası, ana karşılaştırmaları ve ek duyarlılık analizlerini içeriyor. Birincil testte 765 taranmış yorumun kaynak etiketleri korundu. 175 yorum çiftine ait insan değerlendirmeleri, ana örneklemden rastgele seçilen 120 çift ve ayrıca seçilen 55 tanısal çift için ayrı incelendi. Ham yorumlar, doldurulmuş formlar ve tekil tahminler paylaşılmıyor.
+
+**TRSAv1 kamu sürümünde ek deney.** Önceki gruplar hariç tutularak 2.400 yeni yorumda üç eğitim tohumuna ait dondurulmuş BERTurk modelleri değerlendirildi. Yazım taraması koşulu olmadan C−B farkı −0,09 makro-F1 puanı (%95 aralık −0,64 ile +0,47). Ayrı 720 yorumda kaynak etiketi, virgül durumu ve yazım eşleşmesi dengelendi. Her iki karşılaştırma keşifseldir ve yıldız puanlarından türetilen kaynak etiketlerini kullanır. [Örneklem ve sonuçlar](docs/aggregates/README.md)
 
 [5. aşama · Nihai istatistiksel analiz](docs/besinci_asama.md) · [Tüm karşılaştırmalar](docs/besinci_asama_tablolari.md) · [Hesaplama ve denetim](docs/besinci_asama_kontrol.md)
 

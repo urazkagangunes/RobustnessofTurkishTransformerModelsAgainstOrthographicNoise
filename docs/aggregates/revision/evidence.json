@@ -1,0 +1,42 @@
+{
+  "folding": {
+    "histogram": {
+      "1": 203,
+      "2": 67,
+      "3": 21
+    },
+    "multiple": 88,
+    "restored": 400
+  },
+  "validation": {
+    "seed": 1729,
+    "replayed_per_split": 20293,
+    "validation_groups": 180,
+    "preserved": 180,
+    "source_agreement": 152,
+    "tokenizer_distinct": 11867,
+    "id_mismatches": 0,
+    "berturk": {
+      "class": "BertTokenizerFast",
+      "vocab_sha256": "ca72d2012b1e46ed42f5df2dc9675f9da0b37a481601785cb4dff91f67fcca65",
+      "config_sha256": "ddf52ff2804182f742b7310f81b25e7a786f53b9b39312c396e6f203b45e329d"
+    },
+    "electra": {
+      "class": "ElectraTokenizerFast",
+      "vocab_sha256": "ca72d2012b1e46ed42f5df2dc9675f9da0b37a481601785cb4dff91f67fcca65",
+      "config_sha256": "ddf52ff2804182f742b7310f81b25e7a786f53b9b39312c396e6f203b45e329d"
+    }
+  },
+  "leave_out_seed": {
+    "42": 0.0008881263070532608,
+    "43": -0.005648345485667727,
+    "44": -0.005852393348269036
+  },
+  "recognized": {
+    "ascii": 51,
+    "delete": 150,
+    "insert": 20,
+    "repeat": 13
+  },
+  "none_recognized": 1237
+}
