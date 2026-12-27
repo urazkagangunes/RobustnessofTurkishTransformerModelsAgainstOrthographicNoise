@@ -2,18 +2,56 @@
 
 **Uraz Kağan Güneş · Deep Learning · Güz 2026**
 
-Bu çalışma, Türkçe metinlerdeki yazım bozulmalarının üç sınıflı duygu analizine etkisini ölçer. BERTurk, Turkish ELECTRA ve TurkishBERTweet’in yanı sıra karakter SVM ve ayrı bir küçük dil modeli pilotu kullanılır. Dil modeli pilotunun kapsamı encoder deneyinden farklıdır.
+Bu çalışma, Türkçe metinlerdeki yazım bozulmalarının üç sınıflı duygu analizine etkisini ölçer. BERTurk, Turkish ELECTRA, TurkishBERTweet ve karakter SVM için ana testin yanı sıra dil modelleriyle ortak bir alt örneklem karşılaştırması yürütülür.
+
+## Güncel durum · 27 Aralık 2026
+
+[Toplu sonuçlar ve tablo üretimi](docs/aggregates/README.md) · [Deney protokolü](protocol/phase2_v1.json) · [Ek analiz kodu](revision/)
+
+31 CSV dosyası, ana karşılaştırmaları ve ek duyarlılık analizlerini içeriyor. Birincil testte 765 taranmış yorumun kaynak etiketleri korundu. 175 yorum çiftine ait insan değerlendirmeleri, ana örneklemden rastgele seçilen 120 çift ve ayrıca seçilen 55 tanısal çift için ayrı incelendi. Ham yorumlar, doldurulmuş formlar ve tekil tahminler paylaşılmıyor.
+
+[5. aşama · Nihai istatistiksel analiz](docs/besinci_asama.md) · [Tüm karşılaştırmalar](docs/besinci_asama_tablolari.md) · [Hesaplama ve denetim](docs/besinci_asama_kontrol.md)
+
+**H1 ve H2 desteklenmedi.** Dış yorumlarda dedektörün bulduğu adayların sıklığına göre ağırlıklandırma, eşit olasılıklı artırmaya göre belirgin bir kazanç sağlamadı. Kontrollü 12 koşulun ortalamasında eşit olasılıklı artırmanın özgün eğitime üstünlüğü gösterilemedi. 46 model içi karşılaştırma, 4 düzeltilmiş fark ve 8 ortak örneklem karşılaştırması yeniden hesaplandı. Aynı karaktere yapılan müdahalelerde standart düzeltme, beş sürümün hepsinde doğru sınıflandırılan metinlerin oranını artırdı. Bu bulgu keşifseldir.
+
+[4. aşama · Ortak dil modeli karşılaştırması](docs/dorduncu_asama.md) · [Dokuz sistemin sonuç tabloları](docs/dorduncu_asama_tum.md)
+
+FSMTSAD testinden seçilen 300 bağımsız grupta dokuz sistemin karşılaştırması tamamlandı. Beş dil modelinden toplam 11.400 geçerli yanıt alındı. Gürültülü macro-F1 ortalaması ELECTRA'da 91,60, BERTurk'ta 91,24 ve dil modelleri arasında en yüksek puanı alan Llama'da 82,87 oldu. ELECTRA ile BERTurk arasındaki fark istatistiksel olarak anlamlı bulunmadı. Jev'in puanı özgün metinlerde 82,69, gürültülü koşullarda 82,51 oldu.
+
+[3. aşama sonuçları](docs/ucuncu_asama.md) · [Tam test tabloları](docs/ucuncu_asama_tablolari.md) · [İki kişilik denetim](docs/dis_denetim_v2.md) · [Yeniden kontrol](docs/ucuncu_asama_kontrol.md)
+
+FSMTSAD nihai testinde 1.561 kaynak metin ve yeni dış örneklemde 765 ana yorum ile 55 ayrı tanı adayı puanlandı. Birincil karşılaştırmada BERTurk, gözlenen hata sıklıklarıyla artırmada 71,58 ve rastgele artırmada 71,93 macro-F1 aldı. Fark −0,35 puan (%95 aralık −1,41 ile +0,70). Bu sonuç gözlenen dağılımın üstünlüğünü göstermiyor.
+
+İki kişi 175 çifti bağımsız değerlendirdi. 350 duygu kararının 289'unda uyuştular (κ = 0,725). Hem duygu hem de düzeltme koşullarını 136 çift geçti.
+
+## İkinci aşama · 22 Aralık 2026
+
+[2A deney protokolü ve 2B örneklem planı](docs/ikinci_asama.md) · [İki kişilik form yönergesi ve doğrulama komutları](docs/ikinci_asama_calistirma.md) · [Protokol v1](protocol/phase2_v1.json)
+
+Mevcut 300 çift ve 234 uzlaşılı yorum tekrar analiz edildi. Aynı dış kaynaktan 765 yeni ana yorum ile 55 ayrı tanı adayı seçildi. İki insanın bağımsız incelemesi ana örneklemden 120 çift ve tanı grubunun tamamını kapsıyor.
+
+Aşağıdaki eski çalışma notları ve pilot sonuçları tarihsel bağlam içindir. İkinci aşamada geçerli seçimler ve çalıştırma sırası yukarıdaki bağlantılarda yer alıyor.
 
 ## TurkishBERTweet ve yeni doğrulama ölçümleri
 
 **22 Aralık 2026** · [Yayınlardan deney tasarımına](docs/yeni_denemeler.md) · [Model karşılaştırması ve tüm tablolar](docs/dogrulama_tablolari.md) · [Önceki literatür taraması](docs/literatur_taramasi.md)
 
-- `VRLLab/TurkishBERTweet` temel ağırlıklarıyla 12.494 eğitim örneğinde üç epoch ince ayar yapıldı. İlk koşuda (tohum 42, özgün eğitim) macro-F1 puanı özgün doğrulamada **84,58**, 12 gürültü koşulunun ortalamasında **83,60**, 300 ham dış yorumda **64,57** oldu. Aynı tohumda BERTurk ve ELECTRA her üç ölçümde de daha yüksek puan aldı. Çoklu tohum ölçümleri ayrı verilir.
-- Yeni sözcük düzeltme görevi 5.848 kontrollü hatada hedef sözcüğün ve cümlenin birebir geri kazanılmasını ölçer. Ek hata uygulanmamış 1.462 cümlede standart düzeltici 93, biçimbilimsel korumalı düzeltici 18 cümleyi değiştirdi. Koruma daha az hatayı geri alıyor.
-- Bir yorumun özgün halinde ve aynı konumdaki dört hatanın tamamında doğru kalma oranını da ölçtük. Standart düzeltme bu oranı BERTurk’ta 1,82 ve ELECTRA’da 1,46 puan artırdı. Üç tohumun ortalamasına dayanan bu sonuç kontrollü doğrulama örneklerine aittir.
-- Çözümleyicinin tanıdığı biçimler ve token sayısındaki değişim ayrı incelendi. Üç encoder için de eşleştirilmiş 7.310 girdide uzunluk nedeniyle kesilme görülmedi.
+Üç encoder için dört eğitim kolu ve üç tohumla (42, 43, 44) **36 ince ayar tamamlandı**. TurkishBERTweet’in 12 eğitiminden 21 tahmin dosyası üretildi. Diğer iki encoder ve karakter SVM ile birlikte 81 tahmin dosyası doğrulandı.
 
-Windows’ta [modeli indir](TurkishBERTweet_Indir.cmd). Yeniden üretme adımları ve değerlendirme sınırları [deney notlarında](docs/yeni_denemeler.md#tekrar-çalıştırma) yer alıyor. Nihai FSMTSAD testi puanlanmadı.
+Aşağıdaki tabloda ek hata uygulanmadan eğitilen modellerin macro-F1 ortalaması ± örnek standart sapması yer alıyor. Her tohum için 12 gürültü koşulu eşit ağırlıkla ortalandı. Dış pilot 300 ham yorumu ve kaynak etiketlerini kullanıyor.
+
+| Model | Özgün doğrulama | 12 gürültü koşulu | Dış pilot |
+|---|---:|---:|---:|
+| BERTurk | 87,98 ± 0,23 | 87,35 ± 0,37 | 73,94 ± 1,03 |
+| ELECTRA | 88,54 ± 0,38 | 88,00 ± 0,45 | 75,04 ± 0,12 |
+| TurkishBERTweet | 84,78 ± 0,19 | 83,87 ± 0,24 | 66,71 ± 1,86 |
+| Karakter SVM | 81,54 ± 0,00 | 81,18 ± 0,00 | 63,73 ± 0,00 |
+
+- **Aynı konumda dört hata.** Standart düzeltme, özgün metin ve dört bozuk sürümde birlikte doğru tahmin oranını BERTurk’ta 1,82, ELECTRA’da 1,46 ve TurkishBERTweet’te 2,46 puan artırdı. Bu ölçüm 1.462 doğrulama metnine aittir. TurkishBERTweet’in dış pilotunda aynı düzeltmenin macro-F1 farkı −0,44 puan oldu. %95 grup bootstrap aralığı −2,38 ile +1,44 puan arasındaydı.
+- **Sözcük düzeltme.** Standart düzeltici 5.848 kontrollü hatanın %52,21’ini, biçimbilimsel korumalı düzeltici %43,25’ini geri aldı. Ek hata uygulanmamış 1.462 cümlede müdahale sayıları sırasıyla 93 ve 18 oldu.
+- **Biçimbilim ve alt sözcükler.** Çözümleyicinin tanıdığı biçimler ve token sayısındaki değişim ayrı incelendi. Üç encoder için de eşleştirilmiş 7.310 girdide uzunluk nedeniyle kesilme görülmedi.
+
+Windows’ta [modeli indir](TurkishBERTweet_Indir.cmd). Yeniden üretme adımları ve değerlendirme sınırları [deney notlarında](docs/yeni_denemeler.md#tekrar-çalıştırma) yer alıyor. Bu tablolar doğrulamaya aittir.
 
 ## Araştırma soruları
 
@@ -27,7 +65,7 @@ Windows’ta [modeli indir](TurkishBERTweet_Indir.cmd). Yeniden üretme adımlar
 
 [Deney protokolü ve çalıştırma adımları](docs/alti_deney.md) ile [literatür taraması](docs/literatur_taramasi.md) proje klasöründe. Büyük model dosyaları, ham metinler, insan denetim formları ve yerel skorlar Git kapsamı dışında tutuluyor.
 
-Yeni çalışma FSMTSAD grouped-v2 kullanıyor. Dört eğitim kolu özgün metin, rastgele hata, gözlenen sıklıklara göre hata ve ASCII dönüşümü dışarıda bırakılan artırma. Standart düzeltme ve korumalı yöntem aynı özgün modelle sınanıyor. Dış pilot ve FSMTSAD doğrulaması ön sonuç niteliğinde. Nihai test puanlanmadı.
+Yeni çalışma FSMTSAD grouped-v2 kullanıyor. Dört eğitim kolu özgün metin, rastgele hata, gözlenen sıklıklara göre hata ve ASCII dönüşümü dışarıda bırakılan artırma. Standart düzeltme ve korumalı yöntem aynı özgün modelle sınanıyor. Dış pilot ve FSMTSAD doğrulaması ön sonuç niteliğinde.
 
 **22 Aralık 2026** · [İki kişilik dış denetim raporu](output/pdf/dis_denetim_sonuclari.pdf) ve [ayrıntılı tablolar](docs/dis_denetim.md) hazır. TRSAv1_fixed dış pilotunda iki kişi 300 yorumun ham ve düzeltilmiş sürümlerini bağımsız değerlendirdi. 600 sürümün 492’sinde aynı kararı verdiler (%82, Cohen κ = 0,711). 108 farklı kararın 99’unda bir kişi nötr seçti.
 
@@ -54,10 +92,9 @@ Windows’ta [Deney_Durumu.cmd](Deney_Durumu.cmd) tamamlanan eğitim ve değerle
 | --- | --- |
 | FSMTSAD v2 | 15.616 metin, 9.002 grup. Üç bölüm çifti, üretilen varyantlar ve 42/43/44 eğitim artırımları kontrolden geçti (`results/label_audit_revised/denetim.md`). |
 | BERTurk ve Turkish ELECTRA ağırlıkları ve tokenizer dosyaları | `data/checkpoints/` altında hazır |
-| TurkishBERTweet | Ayrı `results/tweet_v1` dizini, 128 token, ilk koşuda tohum 42 ve özgün eğitim. Diğer koşullar için [çalıştırma adımları](docs/yeni_denemeler.md). |
-| Encoder eğitim altyapısı | Yerel PyTorch ve Transformers kurulu. BERTurk temiz ve ELECTRA artırımlı işlev denemeleri tamamlandı. |
-| Encoder eğitimi | İlk bölmedeki dört pilot koşu ayrı tutuldu. Yeni v2 çalışmasında iki model, dört eğitim kolu ve üç tohumla 24 koşu tamamlandı. |
-| Encoder doğrulaması | v2 sonuçları üstteki yerel raporlarda. Tarihsel encoder tablosu yalnızca ilk bölmeye ait. |
+| TurkishBERTweet | Dört eğitim kolu ve üç tohumla 12 ince ayar, 21 tahmin dosyası. [Çalıştırma adımları](docs/yeni_denemeler.md#tekrar-çalıştırma) |
+| Encoder eğitimi | Gruplu v2 bölmesinde 36 eğitim tamamlandı. İlk bölmedeki dört eski pilot koşu bu sayıya dahil edilmedi. |
+| Encoder doğrulaması | [Üç tohumlu sonuçlar](docs/dogrulama_tablolari.md) doğrulama ve dış pilota aittir. Tohumlara göre sonuçlar ve özetler yerelde `results/validation_probes/model_by_seed.csv` ve `model_summary.csv` içinde tutulur. |
 | Bilge-9B-base entegrasyonu | Transformers 5 ve yerel Ollama GGUF yolları eklendi. |
 | [FSMTSAD v2 doğrulama pilotu](protocol/llm_pilot_v2.json) | BİLGE, Jev, Llama, DeepSeek ve GPT-OSS tamamlandı. 200 model yanıtı ve 390 koşul satırı doğrulandı. |
 | Jev 1.13 Free | FSMTSAD v2 pilotundaki 40 benzersiz isteğin tamamı OpenCode üzerinden anahtarsız tamamlandı. Her yanıtta `billing_source=free` ve `cost=0` doğrulandı. |
@@ -66,7 +103,7 @@ Windows’ta [Deney_Durumu.cmd](Deney_Durumu.cmd) tamamlanan eğitim ve değerle
 | Düzeltilmiş insan denetimi | Pilottaki 180 çiftte 161 aynı kesin duygu, 19 belirsiz çift ve 0 eksik karar var. Düzeltmeler ve sızıntı raporu (`results/label_audit_revised/denetim.md`) |
 | İnsan denetimi | Yazarın doldurduğu formda (`outputs/kor-denetim-v2/duygu_denetimi.xlsx`) 360 karar tamamlandı. Denetim sonuçları (`results/audit_v2_human/README.md`) 180 çiftte aynı etiket, 0 değişim ve 0 belirsiz çift gösterdi. |
 | Yapay zekâ ile ek denetim | Ayrı değerlendirmede (`results/audit_v2_ai/README.md`) 165 çiftte aynı kesin karar, 15 çiftte belirsizlik ve 0 farklı kesin karar kaydedildi. Bu tur insan denetimi sayılmadı. |
-| Nihai test ve makale tablosu | Test tahmini henüz yapılmadı. Model ve denetim kararları doğrulamada sabitlenecek. |
+| Nihai test ve makale tablosu | Deneyler ve bütünleşik istatistiksel analiz tamamlandı. Makale yazımı sonraki aşamada. |
 
 ### FSMTSAD v2 doğrulama pilotu · 20–21 Aralık 2026
 
@@ -136,7 +173,7 @@ Dört checkpoint, 1.561 doğrulama metninden üretilen 20.293 eşleştirilmiş g
 - BERTurk için gürültü artırımı temiz macro-F1’ı −0,39 yüzde puan, gürültülü koşulların ortalamasını −0,07 yüzde puan değiştirdi.
 - ELECTRA için gürültü artırımı temiz macro-F1’ı +0,13 yüzde puan, gürültülü koşulların ortalamasını −0,04 yüzde puan değiştirdi.
 
-Her iki encoder için, temiz ve artırımlı eğitim arasındaki koşul bazlı macro-F1 farklarının %95 güven aralıkları sıfırı içeriyor. Bulgular tek eğitim tohumu ve ilk doğrulama kümesi için geçerlidir. Nihai test v2 eğitimi ve ayarların sabitlenmesini bekliyor.
+Her iki encoder için, temiz ve artırımlı eğitim arasındaki koşul bazlı macro-F1 farklarının %95 güven aralıkları sıfırı içeriyor. Bulgular tek eğitim tohumu ve ilk doğrulama kümesi için geçerlidir.
 
 Eğitim günlüğü (`results/encoders/logs/seed42-20261211-211750.out.log`) · Koşul metrikleri (`results/encoder_validation/report_cuda/metrics.csv`) · Eşleştirilmiş karşılaştırmalar (`results/encoder_validation/report_cuda/comparisons.csv`) · Tahmin değişimleri (`results/encoder_validation/report_cuda/prediction_flips.csv`) · Dayanıklılık grafiği (`results/encoder_validation/report_cuda/robustness_curves.svg`)
 
@@ -348,7 +385,9 @@ En fazla üç yeni doğrulama metniyle pilot çalıştırmak için şu komutu ku
 
 Birincil tahmin API’nin seçtiği etikettir. Olasılıklar, güven değeri ve token kullanımı SQLite kaydında saklanır. Güven puanı düşük diye örnek çıkarılmaz. Seçenekler dışındaki yanıt `invalid` sayılır. Beklenen yanıt yapısı eksikse veya model sürümü değişirse çalışma durur. `--seed` koşu kimliğinde kullanılır ve TypeSafe’e gönderilmez. Aynı isteğin farklı tohumlarla tekrarı bağımsız eğitim koşusu sayılmaz.
 
-### Nihai tahminler ve rapor
+### Önceki komut satırı örnekleri
+
+Bu bölüm eski tekil araçları belgeler. Aşağıdaki test ve çevrimiçi komutlar ikinci aşama çalıştırma sırasının dışındadır. [Güncel çalıştırma yönergesi](docs/ikinci_asama_calistirma.md) yalnızca doğrulama ve etiketleme adımlarını içerir.
 
 Varsayılan bölüm `validation`. Nihai testi yalnızca ayarları sabitledikten sonra açıkça `--split test` ile çalıştırın. Aşağıdaki BERTurk örneğini her encoder ve tohum için tekrarlayın. LLM’lerde aynı çıktı yoluyla ikinci kez çalıştırmak kaydedilmiş girdilerden devam eder. `--limit` yalnızca yeni çağrıları sınırlar. GPT-6 Luna çağrısında `OPENAI_API_KEY` ortam değişkeni kullanılır.
 
@@ -369,7 +408,9 @@ ollama pull deepseek-r1:8b-0528-qwen3-q4_K_M
 
 Rapor `metrics.csv`, `comparisons.csv`, `prediction_flips.csv`, `robustness_curves.svg` ve run bilgilerini içeren `report.json` dosyalarını yazar. Doğrulama sırasında `--split validation` ve testten ayrı tahmin dizinleri kullanın. Bir test alt örneklemi kullanılacaksa onu `prepare --test-per-class N` ile bir kez oluşturun ve bütün modelleri o aynı manifestoyla çalıştırın.
 
-## Sıradaki işler
+## İlk pilot sonrasında oluşturulan iş listesi
+
+Güncel durma noktası [üçüncü aşama sonuçlarında](docs/ucuncu_asama.md) yer alıyor.
 
 1. İnsan denetiminde veri etiketiyle ayrışan 28 örneği hata analizinde incelemek. Ana değerlendirmede yayımlanmış etiketleri sabit tutmak.
 2. Dış pilotu genişletirken nötr ve belirsiz kararlarını ayıran örnekleri yönergeye eklemek. Yeni örneklemi ve karar kurallarını yeni model sonuçlarına bakmadan sabitlemek. Mevcut iki formu ve 300 kaynak etiketini korumak.

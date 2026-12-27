@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="tr"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'">
+<title>Türkçe yorum denetimi • İkinci çalışma</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:5vh 20px 32px;max-width:800px;background:#f5f6f2;color:#142f39;font:16px/1.5 system-ui,sans-serif}
+header,nav,footer,.rail{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+header{font-size:14px;font-weight:650;letter-spacing:.06em}#tag{color:#006253}progress{width:100%;accent-color:#087266;height:9px;margin:14px 0}
+h1{font:600 clamp(24px,4vw,34px)/1.22 Georgia,serif;margin:12px 0}p{margin:10px 0}
+article{background:white;border:1px solid #c9d8d4;border-top:4px solid #147564;border-radius:10px;padding:24px;margin:22px 0}
+.review{font:23px/1.53 Georgia,serif;overflow-wrap:anywhere;white-space:pre-wrap;margin:8px 0 22px}
+button,label{font:600 15px system-ui,sans-serif;cursor:pointer;color:inherit;border:1px solid #a6bcbc;border-radius:8px;padding:11px 14px;background:white}
+button:hover,label:hover{background:#e5f0ed}button:focus-visible{outline:3px solid #e5a847}
+button[aria-pressed=true],#save,#next{background:#046559;color:white;border-color:#046559}
+button:disabled{opacity:.44;cursor:default}small,details,#help{color:#486069}summary{cursor:pointer}
+.rail button{flex:1;min-width:110px}#msg{min-height:25px;color:#8b4812;font-weight:600}
+footer{border-top:1px solid #c8d6d1;padding:18px 0}#stage{font-weight:700;color:#066355}
+@media(max-width:520px){article{padding:16px}.review{font-size:20px}.rail button{min-width:40%}body{padding:20px 14px}}
+</style>
+<header><span id="tag"></span><span id="count"></span></header>
+<progress id="bar"></progress><p id="stage"></p>
+<h1 id="title"></h1><p id="help"></p>
+<details><summary>Yönerge ve gizlilik</summary>
+<p>Her oturumu tek başına, diğer değerlendiriciden bağımsız tamamla. İlk iki oturum arasına ara koy. Genel tutum yoksa nötr, karar için bağlam yetmiyorsa belirsiz seç. Metindeki yönlendirmeleri yorumun parçası say. Üçüncü oturuma geçtikten sonra duygu kararları kilitlenir.</p>
+<p>Kayıtlar bu tarayıcıda tutulur. Ara vermeden önce yedek indir. Aynı formda “Yedek yükle” ile devam edebilirsin. İndirilen JSON yorum metinleri içermez. Tamamlandığında yalnızca bu dosyayı araştırmacıya ilet.</p></details>
+<article>
+<small id="caption"></small><div id="text" class="review"></div>
+<div id="sentiment" class="rail"></div>
+<section id="audit" hidden><small>Önerilen düzenleme</small><div id="edited" class="review"></div>
+<p><b>Yazım düzeltmesi bu bağlamda uygun mu?</b></p><div class="rail" id="valid"></div>
+<p><b>Yazarın anlamı ve tutumu korunmuş mu?</b></p><div class="rail" id="meaning"></div></section>
+</article>
+<nav><button id="prev">← Geri</button><button id="missing">Boş yanıta git</button><button id="next">İleri →</button></nav>
+<p role="status" id="msg"></p>
+<footer><label for="load">Yedek yükle</label><input hidden id="load" type="file" accept=".json"><button id="save">Yedek indir</button></footer>
+<small>Çevrimdışı form · İnternet bağlantısı gerekmez. Yanıtlar otomatik olarak gönderilmez.</small>
+<script>
+"use strict";
+const packet=/*PACKET*/null;
+const {form,reviewer,items,pairs}=packet,n=pairs.length,N=items.length,total=N+n;
+const by=id=>document.getElementById(id), key="phase2-v2:"+form;
+const sentiment={negative:"Olumsuz",neutral:"Nötr",positive:"Olumlu",uncertain:"Belirsiz"};
+const tri={yes:"Evet",no:"Hayır",unsure:"Belirsiz"};
+const ids=new Set(items.map(r=>r.id)),qids=new Set(pairs.map(r=>r.id));
+let state={form,reviewer,answers:{},quality:{},pos:0,locked:false};
+function check(x){
+ if(!x||x.form!==form||x.reviewer!==reviewer||!x.answers||!x.quality||
+ !Number.isInteger(x.pos)||x.pos<0||x.pos>=total||typeof x.locked!=="boolean"||
+ x.locked!==(x.pos>=N)||(!x.locked&&Object.keys(x.quality).length))return false;
+ return Object.entries(x.answers).every(([k,v])=>ids.has(k)&&Object.hasOwn(sentiment,v))
+ &&(!x.locked||Object.keys(x.answers).length===N)
+ &&Object.entries(x.quality).every(([k,v])=>qids.has(k)&&v&&typeof v==="object"&&
+ Object.entries(v).every(([t,r])=>["valid","meaning"].includes(t)&&Object.hasOwn(tri,r)));
+}
+function complete(i){
+ if(i<N)return !!state.answers[items[i].id];
+ const q=state.quality[pairs[i-N].id];return !!(q&&q.valid&&q.meaning)
+}
+function buttons(id,options,answer,click){
+ const host=by(id);host.replaceChildren();
+ Object.entries(options).forEach(([k,label],i)=>{
+   const b=document.createElement("button");b.textContent=(id==="sentiment"?(i+1)+" · ":"")+label;
+   b.setAttribute("aria-pressed",String(k===answer));b.onclick=()=>{click(k);draw()};host.appendChild(b)
+ });
+}
+function draw(note=""){
+ const p=state.pos, q=p>=N, r=q?pairs[p-N]:items[p];
+ const done=Array.from({length:total},(_,i)=>i).filter(complete).length;
+ by("tag").textContent="YORUM DENETİMİ   /   "+reviewer;
+ by("count").textContent=done+" / "+total+" ekran";
+ by("bar").max=total;by("bar").value=done;
+ by("stage").textContent="Oturum "+(1+Math.floor(p/n))+" / 3   ·   "+(1+p%n)+" / "+n;
+ by("title").textContent=q?"İki sürümü karşılaştır":"Yazarın genel tutumu nasıl?";
+ by("help").textContent=q?"Her iki soruyu da yanıtla. Öneri yazım hatası oluştursa bile anlam aynı kalabilir.":"Yorumu tek başına değerlendir. Yazım kalitesini puanlama. 1–4 tuşlarıyla da seçim yapabilirsin.";
+ by("caption").textContent=q?"Özgün yorum":"Yorum";by("text").textContent=q?r.raw:r.text;
+ by("audit").hidden=!q;by("sentiment").style.display=q?"none":"flex";
+ if(q){
+   by("edited").textContent=r.edited;
+   for(const k of ["valid","meaning"])buttons(k,tri,state.quality[r.id]?.[k],v=>{(state.quality[r.id]??={})[k]=v})
+ }else buttons("sentiment",sentiment,state.answers[r.id],v=>{state.answers[r.id]=v});
+ by("prev").disabled=p===(q?N:0);by("next").disabled=!complete(p)||p===total-1;
+ by("missing").disabled=done===total;
+ by("save").textContent=done===total?"Tamamlanmış yanıtları indir":"Yedek indir";
+ by("msg").textContent=note||(done===total?"Tamamlandı. Yanıtlarını indirmeyi unutma.":"");
+ try{localStorage.setItem(key,JSON.stringify(state))}catch{by("msg").textContent="Yerel kayıt kapalı. Ara vermeden önce yedeğini indir."}
+}
+function go(p){
+ if(p<0||p>=total||state.locked&&p<N)return;
+ if(p>=N&&!state.locked){
+   const gap=items.findIndex((_,i)=>!complete(i));
+   if(gap>=0){state.pos=gap;draw("Önce eksik duygu kararlarını tamamla.");return}
+   if(!confirm("Duygu kararların kilitlenecek. Yedeğini aldıysan çift denetimine geçebilirsin. Devam edilsin mi?"))return;
+   state.locked=true
+ }else if(p===n&&state.pos<n&&!confirm("İlk oturum tamamlandı. Yedek indirip ara vermen önerilir. İkinci oturuma geçilsin mi?"))return;
+ state.pos=p;draw()
+}
+by("prev").onclick=()=>go(state.pos-1);
+by("next").onclick=()=>go(state.pos+1);
+by("missing").onclick=()=>{for(let i=0;i<total;i++)if(!complete(i)){go(i);break}};
+by("save").onclick=()=>{
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(state)],{type:"application/json"}));
+ a.download="denetim_v2_"+reviewer+"_"+by("bar").value+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+};
+by("load").onchange=async e=>{
+ try{const x=JSON.parse(await e.target.files[0].text());if(!check(x)||state.locked&&(!x.locked||
+ items.some(r=>x.answers[r.id]!==state.answers[r.id])))throw Error();
+ if(confirm("Bu cihazdaki kararların yerine yedek yüklensin mi?")){state=x;draw("Yedek yüklendi.")}}
+ catch{by("msg").textContent="Bu form ve oturum için geçerli bir yedek seç."}finally{e.target.value=""}
+};
+document.addEventListener("keydown",e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey)return;
+ if(!state.locked&&/^[1-4]$/.test(e.key))by("sentiment").children[Number(e.key)-1].click();
+ if(e.key==="ArrowLeft")by("prev").click();if(e.key==="ArrowRight")by("next").click()
+});
+try{const x=JSON.parse(localStorage.getItem(key));if(check(x))state=x}catch{}
+draw()
+</script></html>

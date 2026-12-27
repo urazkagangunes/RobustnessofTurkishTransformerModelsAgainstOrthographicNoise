@@ -1,1 +1,23 @@
 *.pdf binary
+
+# Keep the byte-level hashes in protocol/phase2_lock.json stable on checkout.
+*.py text eol=lf
+*.json text eol=lf
+*.html text eol=lf
+*.cjs text eol=lf
+*.csv text eol=lf
+docs/ikinci_asama.md text eol=lf
+protocol/Modelfile.bilge-compat text eol=lf
+requirements*.txt text eol=lf
+robustness/__init__.py text eol=crlf
+robustness/__main__.py text eol=crlf
+robustness/bilge.py text eol=crlf
+robustness/common.py text eol=crlf
+robustness/encoders.py text eol=crlf
+robustness/llm.py text eol=crlf
+robustness/report.py text eol=crlf
+tests/test_pipeline.py text eol=crlf
+# These three files were frozen with mixed line endings.
+requirements-bilge.txt -text whitespace=cr-at-eol
+robustness/data.py -text whitespace=cr-at-eol
+robustness/noise.py -text whitespace=cr-at-eol

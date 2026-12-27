@@ -140,8 +140,19 @@ def train_arms(args, train, protected, hist):
 
 
 def analyze(words, packages):
-    if packages:
+    # The optional morphology directory can belong to a different Python ABI.
+    # Keep unrelated packages there out of subsequent model imports.
+    if not packages:
+        return _analyze(words)
+    original_path = sys.path.copy()
+    try:
         sys.path.append(str(packages.resolve()))
+        return _analyze(words)
+    finally:
+        sys.path[:] = original_path
+
+
+def _analyze(words):
     from MorphologicalAnalysis.FsmMorphologicalAnalyzer import FsmMorphologicalAnalyzer
     analyzer = FsmMorphologicalAnalyzer()
     found = {}

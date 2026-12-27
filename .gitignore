@@ -11,3 +11,9 @@ tmp/
 *.safetensors
 pytorch_model.bin
 *.gguf
+
+# Local journal submission materials and reviewer-only packages
+/paper/
+/output/latex/
+/output/pdf/ESWA*.pdf
+/revision/package.py

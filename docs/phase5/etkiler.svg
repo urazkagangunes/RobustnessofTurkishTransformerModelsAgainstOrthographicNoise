@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="640" viewBox="0 0 1060 640" role="img" aria-labelledby="title desc">
+<title id="title">Eğitimde yazım hatası eklemenin etkisi</title>
+<desc id="desc">Macro-F1 farkı (puan)  ·  Çizgiler %95 grup bootstrap aralığını gösterir. Sağ taraf ilk yöntemin lehine.</desc>
+<g font-family="Arial, Liberation Sans, sans-serif" font-variant-numeric="tabular-nums">
+<rect x="0" y="0" width="1060" height="640" fill="#ffffff"/>
+<text x="30" y="42" fill="#142f43" font-size="26" text-anchor="start" font-weight="700">Eğitimde yazım hatası eklemenin etkisi</text>
+<text x="30" y="71" fill="#465f6f" font-size="16" text-anchor="start" font-weight="400">Macro-F1 farkı (puan)  ·  Çizgiler %95 grup bootstrap aralığını gösterir. Sağ taraf ilk yöntemin lehine.</text>
+<line x1="30" x2="1030" y1="91" y2="91" stroke="#b6c7cf" stroke-width="1"/>
+<text x="30" y="124" fill="#142f43" font-size="18" text-anchor="start" font-weight="700">C − B     Gözlenen dağılım ile eşit olasılıklı artırma  ·  765 dış yorum</text>
+<text x="765" y="124" fill="#465f6f" font-size="15" text-anchor="end" font-weight="700">Fark</text>
+<text x="1023" y="124" fill="#465f6f" font-size="15" text-anchor="end" font-weight="700">%95 aralık</text>
+<rect x="25" y="137" width="1009" height="39" fill="#e9f5f3"/>
+<line x1="265" x2="265" y1="137" y2="302" stroke="#dbe4e7" stroke-width="1"/>
+<text x="265" y="322" fill="#465f6f" font-size="14" text-anchor="middle" font-weight="400">−2</text>
+<line x1="343" x2="343" y1="137" y2="302" stroke="#dbe4e7" stroke-width="1"/>
+<text x="343" y="322" fill="#465f6f" font-size="14" text-anchor="middle" font-weight="400">−1</text>
+<line x1="421" x2="421" y1="137" y2="302" stroke="#8da5ae" stroke-width="1.7"/>
+<text x="421" y="322" fill="#465f6f" font-size="14" text-anchor="middle" font-weight="400">0</text>
+<line x1="499" x2="499" y1="137" y2="302" stroke="#dbe4e7" stroke-width="1"/>
+<text x="499" y="322" fill="#465f6f" font-size="14" text-anchor="middle" font-weight="400">+1</text>
+<line x1="577" x2="577" y1="137" y2="302" stroke="#dbe4e7" stroke-width="1"/>
+<text x="577" y="322" fill="#465f6f" font-size="14" text-anchor="middle" font-weight="400">+2</text>
+<line x1="655" x2="655" y1="137" y2="302" stroke="#dbe4e7" stroke-width="1"/>
+<text x="655" y="322" fill="#465f6f" font-size="14" text-anchor="middle" font-weight="400">+3</text>
+<text x="34" y="163" fill="#006b69" font-size="17" text-anchor="start" font-weight="700">BERTurk</text>
+<line x1="311.1456647286893" x2="475.9187762972902" y1="157" y2="157" stroke="#006b69" stroke-width="2.4"/>
+<line x1="311.1456647286893" x2="311.1456647286893" y1="152" y2="162" stroke="#006b69" stroke-width="2"/>
+<line x1="475.9187762972902" x2="475.9187762972902" y1="152" y2="162" stroke="#006b69" stroke-width="2"/>
+<rect x="387.4072074301029" y="151" width="12" height="12" fill="#006b69"/>
+<text x="765" y="163" fill="#006b69" font-size="17" text-anchor="end" font-weight="700">−0,354</text>
+<text x="1023" y="163" fill="#006b69" font-size="17" text-anchor="end" font-weight="400">−1,41   ile   +0,70</text>
+<text x="34" y="204" fill="#142f43" font-size="17" text-anchor="start" font-weight="400">ELECTRA</text>
+<line x1="315.5134352446441" x2="453.8000098166319" y1="198" y2="198" stroke="#142f43" stroke-width="2.4"/>
+<line x1="315.5134352446441" x2="315.5134352446441" y1="193" y2="203" stroke="#142f43" stroke-width="2"/>
+<line x1="453.8000098166319" x2="453.8000098166319" y1="193" y2="203" stroke="#142f43" stroke-width="2"/>
+<circle cx="384.74831414199906" cy="198" r="5" fill="#142f43"/>
+<text x="765" y="204" fill="#142f43" font-size="17" text-anchor="end" font-weight="700">−0,465</text>
+<text x="1023" y="204" fill="#142f43" font-size="17" text-anchor="end" font-weight="400">−1,35   ile   +0,42</text>
+<text x="34" y="245" fill="#142f43" font-size="17" text-anchor="start" font-weight="400">TurkishBERTweet</text>
+<line x1="392.0087056352529" x2="624.7961117565527" y1="239" y2="239" stroke="#142f43" stroke-width="2.4"/>
+<line x1="392.0087056352529" x2="392.0087056352529" y1="234" y2="244" stroke="#142f43" stroke-width="2"/>
+<line x1="624.7961117565527" x2="624.7961117565527" y1="234" y2="244" stroke="#142f43" stroke-width="2"/>
+<circle cx="508.058200597985" cy="239" r="5" fill="#142f43"/>
+<text x="765" y="245" fill="#142f43" font-size="17" text-anchor="end" font-weight="700">+1,116</text>
+<text x="1023" y="245" fill="#142f43" font-size="17" text-anchor="end" font-weight="400">−0,37   ile   +2,61</text>
+<text x="34" y="286" fill="#142f43" font-size="17" text-anchor="start" font-weight="400">Karakter SVM</text>
+<line x1="361.7774292573363" x2="485.16583521906875" y1="280" y2="280" stroke="#142f43" stroke-width="2.4"/>
+<line x1="361.7774292573363" x2="361.7774292573363" y1="275" y2="285" stroke="#142f43" stroke-width="2"/>
+<line x1="485.16583521906875" x2="485.16583521906875" y1="275" y2="285" stroke="#142f43" stroke-width="2"/>
+<circle cx="423.9069997560706" cy="280" r="5" fill="#142f43"/>
+<text x="765" y="286" fill="#142f43" font-size="17" text-anchor="end" font-weight="700">+0,037</text>
+<text x="1023" y="286" fill="#142f43" font-size="17" text-anchor="end" font-weight="400">−0,76   ile   +0,82</text>
+<text x="30" y="372" fill="#142f43" font-size="18" text-anchor="start" font-weight="700">B − A     Eşit olasılıklı artırma ile özgün eğitim  ·  12 koşul, 899 grup</text>
+<text x="765" y="372" fill="#465f6f" font-size="15" text-anchor="end" font-weight="700">Fark</text>
+<text x="1023" y="372" fill="#465f6f" font-size="15" text-anchor="end" font-weight="700">%95 aralık</text>
+<rect x="25" y="385" width="1009" height="39" fill="#f0f4f6"/>
+<line x1="265" x2="265" y1="385" y2="550" stroke="#dbe4e7" stroke-width="1"/>
+<text x="265" y="570" fill="#465f6f" font-size="14" text-anchor="middle" font-weight="400">−2</text>
+<line x1="343" x2="343" y1="385" y2="550" stroke="#dbe4e7" stroke-width="1"/>
+<text x="343" y="570" fill="#465f6f" font-size="14" text-anchor="middle" font-weight="400">−1</text>
+<line x1="421" x2="421" y1="385" y2="550" stroke="#8da5ae" stroke-width="1.7"/>
+<text x="421" y="570" fill="#465f6f" font-size="14" text-anchor="middle" font-weight="400">0</text>
+<line x1="499" x2="499" y1="385" y2="550" stroke="#dbe4e7" stroke-width="1"/>
+<text x="499" y="570" fill="#465f6f" font-size="14" text-anchor="middle" font-weight="400">+1</text>
+<line x1="577" x2="577" y1="385" y2="550" stroke="#dbe4e7" stroke-width="1"/>
+<text x="577" y="570" fill="#465f6f" font-size="14" text-anchor="middle" font-weight="400">+2</text>
+<line x1="655" x2="655" y1="385" y2="550" stroke="#dbe4e7" stroke-width="1"/>
+<text x="655" y="570" fill="#465f6f" font-size="14" text-anchor="middle" font-weight="400">+3</text>
+<text x="34" y="411" fill="#142f43" font-size="17" text-anchor="start" font-weight="400">BERTurk</text>
+<line x1="385.73773327850313" x2="450.79528011927397" y1="405" y2="405" stroke="#142f43" stroke-width="2.4"/>
+<line x1="385.73773327850313" x2="385.73773327850313" y1="400" y2="410" stroke="#142f43" stroke-width="2"/>
+<line x1="450.79528011927397" x2="450.79528011927397" y1="400" y2="410" stroke="#142f43" stroke-width="2"/>
+<circle cx="418.2842282988148" cy="405" r="5" fill="#142f43"/>
+<text x="765" y="411" fill="#142f43" font-size="17" text-anchor="end" font-weight="700">−0,035</text>
+<text x="1023" y="411" fill="#142f43" font-size="17" text-anchor="end" font-weight="400">−0,45   ile   +0,38</text>
+<text x="34" y="452" fill="#142f43" font-size="17" text-anchor="start" font-weight="400">ELECTRA</text>
+<line x1="389.0858266430587" x2="451.710040616162" y1="446" y2="446" stroke="#142f43" stroke-width="2.4"/>
+<line x1="389.0858266430587" x2="389.0858266430587" y1="441" y2="451" stroke="#142f43" stroke-width="2"/>
+<line x1="451.710040616162" x2="451.710040616162" y1="441" y2="451" stroke="#142f43" stroke-width="2"/>
+<circle cx="420.57622230258744" cy="446" r="5" fill="#142f43"/>
+<text x="765" y="452" fill="#142f43" font-size="17" text-anchor="end" font-weight="700">−0,005</text>
+<text x="1023" y="452" fill="#142f43" font-size="17" text-anchor="end" font-weight="400">−0,41   ile   +0,39</text>
+<text x="34" y="493" fill="#142f43" font-size="17" text-anchor="start" font-weight="400">TurkishBERTweet</text>
+<line x1="370.3739205925822" x2="481.91037926207173" y1="487" y2="487" stroke="#142f43" stroke-width="2.4"/>
+<line x1="370.3739205925822" x2="370.3739205925822" y1="482" y2="492" stroke="#142f43" stroke-width="2"/>
+<line x1="481.91037926207173" x2="481.91037926207173" y1="482" y2="492" stroke="#142f43" stroke-width="2"/>
+<circle cx="425.03120924183247" cy="487" r="5" fill="#142f43"/>
+<text x="765" y="493" fill="#142f43" font-size="17" text-anchor="end" font-weight="700">+0,052</text>
+<text x="1023" y="493" fill="#142f43" font-size="17" text-anchor="end" font-weight="400">−0,65   ile   +0,78</text>
+<text x="34" y="534" fill="#142f43" font-size="17" text-anchor="start" font-weight="400">Karakter SVM</text>
+<line x1="390.26772681513614" x2="426.2404551199352" y1="528" y2="528" stroke="#142f43" stroke-width="2.4"/>
+<line x1="390.26772681513614" x2="390.26772681513614" y1="523" y2="533" stroke="#142f43" stroke-width="2"/>
+<line x1="426.2404551199352" x2="426.2404551199352" y1="523" y2="533" stroke="#142f43" stroke-width="2"/>
+<circle cx="409.17517811957794" cy="528" r="5" fill="#142f43"/>
+<text x="765" y="534" fill="#142f43" font-size="17" text-anchor="end" font-weight="700">−0,152</text>
+<text x="1023" y="534" fill="#142f43" font-size="17" text-anchor="end" font-weight="400">−0,39   ile   +0,07</text>
+<line x1="30" x2="1030" y1="594" y2="594" stroke="#b6c7cf" stroke-width="1"/>
+<text x="30" y="621" fill="#465f6f" font-size="16" text-anchor="start" font-weight="400">Kare tek birincil karşılaştırmayı gösterir. Her aralık tek bir fark içindir. Üç eğitim tohumu birlikte tutuldu.</text>
+</g>
+</svg>

@@ -13,12 +13,13 @@ from scripts.validation_probes import examples, save_table
 
 ARMS = ("A", "B", "C", "D", "E", "guard", "G")
 MODEL_NAMES = ("berturk", "electra", "char-svm", tweet.NAME)
+SEEDS = (42, 43, 44)
 
 
 def load_predictions(meta_path, rows, bundle_sha):
     meta = json.loads(meta_path.read_text(encoding="utf-8"))
     model, seed, arm = (meta[k] for k in ("encoder", "seed", "arm"))
-    if (model not in MODEL_NAMES or arm not in ARMS or seed not in (42, 43, 44)
+    if (model not in MODEL_NAMES or arm not in ARMS or seed not in SEEDS
             or meta_path.name != f"{arm}.meta.json" or meta_path.parent.name != f"{model}-{seed}"
             or meta.get("split") != "validation" or meta.get("bundle") != bundle_sha):
         raise ValueError(f"Wrong run, panel or split: {meta_path}")
@@ -127,6 +128,8 @@ def run(args):
             raise ValueError(f"No predictions under {root}")
         for path in paths:
             (m, a, s), p, checksum = load_predictions(path, rows, digest)
+            if s not in args.seeds:
+                continue
             if s in by_arm[m, a]:
                 raise ValueError("Repeated run")
             if m != "char-svm" and m not in manifest["models"]:
@@ -154,8 +157,12 @@ def run(args):
                                   **paired_interval(delta[mask], groups[mask])))
     if contrasts:
         save_table(args.out, "robust_contrasts.csv", contrasts)
+    tables = ["robust_scores.csv", "subgroups.csv", "restoration.csv", "tokenization.csv"]
+    if contrasts:
+        tables.append("robust_contrasts.csv")
     write_json(args.out / "audit.json", dict(features=sha256(args.out / "features.json"),
                                              split="validation", predictions=hashes,
+                                             tables={k: sha256(args.out / k) for k in tables},
                                              comparisons=len(contrasts)))
     print("Verified", len(hashes), "prediction files and scored", len(rows), "matched reviews.")
 
@@ -166,4 +173,5 @@ if __name__ == "__main__":
     ap.add_argument("--bundle", type=Path, default=Path("data/transfer_v2"))
     ap.add_argument("--out", type=Path, default=Path("results/validation_probes"))
     ap.add_argument("--runs", type=Path, nargs="+", default=[Path("results/six_v1")])
+    ap.add_argument("--seeds", type=int, nargs="+", choices=SEEDS, default=SEEDS)
     run(ap.parse_args())

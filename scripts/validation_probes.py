@@ -72,6 +72,8 @@ def shapes(rows, packages):
     original_path = list(sys.path)
     try:
         _, known = analyze(words, packages)
+        if packages:
+            sys.path.append(str(packages.resolve()))
         analyzer_version = version("NlpToolkit-MorphologicalAnalysis")
     finally:
         sys.path[:] = original_path

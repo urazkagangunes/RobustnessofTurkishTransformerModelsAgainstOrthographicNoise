@@ -1,0 +1,71 @@
+{
+  "id": "turkish-orthography-phase2-v1",
+  "date": "2026-12-22",
+  "record": "local prospective plan after validation and exploratory pilot inspection",
+  "status_at_freeze": "before held-out inference and independent human review",
+  "source_snapshot": "phase2_lock.json",
+  "data": {
+    "internal": "grouped-v2",
+    "split_seed": 42,
+    "noise_seed": 1729,
+    "sizes": {"train": 12494, "validation": 1561, "test": 1561},
+    "grid": {"kinds": ["ascii","delete","insert","repeat"], "percent": [5,10,20], "weight": "equal"},
+    "external": "external-v2-20261222",
+    "source": "TRSAv1_fixed.csv",
+    "selection": "one representative per component, balanced by source label",
+    "labels": ["negative","neutral","positive"],
+    "main_per_class": 255,
+    "review_main_srs": 120,
+    "review_diagnostic": {"delete":20,"insert":15,"repeat":20},
+    "review_acceptance": "all four sentiments identical and definitive, all four quality checks yes",
+    "review_exclusions": "retain all main rows for primary analysis, restrict human sensitivity only",
+    "overlap": {"char_3":0.5,"char_4":0.5,"word":0.7}
+  },
+  "supervised": {
+    "encoders": ["berturk","electra","turkishbertweet"],
+    "seeds": [42,43,44],
+    "lengths": {"berturk":256,"electra":256,"turkishbertweet":128},
+    "trained": {"clean":"A","random":"B","empirical":"C","noascii":"E"},
+    "reuse_A": ["D","guard","G"],
+    "control": {"model":"char-svm","epochs":24,"omit":["G"]},
+    "inference_batch": 24,
+    "selection": "best clean validation macro-F1, all three runs"
+  },
+  "primary": {
+    "population": "new external main, raw, source labels, n=765",
+    "model": "berturk",
+    "contrast": "C-B",
+    "estimand": "mean of paired seed differences in three-class macro-F1",
+    "alpha": 0.05,
+    "alternative": "two-sided",
+    "minimum_effect_for_planning": 0.02,
+    "power_scenario": 0.9,
+    "variance_multiplier": 1.25
+  },
+  "secondary": {
+    "controlled": "B-A mean of 12 noisy macro-F1 scores, with clean scores reported",
+    "adjusted": "(C-B)raw-(C-B)corrected",
+    "ablation_family_per_model_and_panel": ["C-B","B-A","E-A","D-A","guard-D","G-guard"],
+    "exploratory": ["changed rows","untruncated families","joint accuracy","root vs suffix","negation","review sensitivity","tokenization","repair","shared models"]
+  },
+  "inference": {
+    "unit": "paired source group across conditions and fixed seeds",
+    "ci": "percentile 95%, 10000 group bootstrap draws",
+    "bootstrap_seed": 20261222,
+    "test": "10000 paired group swaps, two-sided, plus-one p",
+    "swap_seed": 20261223,
+    "adjustment": "Holm per specified secondary family",
+    "invalid": "error in denominator, separate count"
+  },
+  "shared": {
+    "sample": "shared-v2",
+    "per_class": 100,
+    "one_per_group": true,
+    "conditions": 13,
+    "supervised_arm": "A",
+    "providers": "phase2_inference.json",
+    "remote": "Jev only on explicit separate permission, anonymous, free, never external panel",
+    "comparison_family": "eight shared mean noisy macro-F1 differences against BERTurk A",
+    "retries": {"ollama_max_attempts":3,"jev_429_529_max_attempts":2,"invalid_resampling":0}
+  }
+}

@@ -1,0 +1,13 @@
+role,reader,source,negative,neutral,positive,uncertain
+main,1,negative,34,5,3,0
+main,1,neutral,16,18,14,0
+main,1,positive,1,2,27,0
+main,2,negative,36,2,3,1
+main,2,neutral,20,10,12,6
+main,2,positive,0,1,29,0
+diagnostic,1,negative,13,3,0,0
+diagnostic,1,neutral,4,6,4,0
+diagnostic,1,positive,0,0,25,0
+diagnostic,2,negative,16,0,0,0
+diagnostic,2,neutral,6,2,5,1
+diagnostic,2,positive,0,0,25,0

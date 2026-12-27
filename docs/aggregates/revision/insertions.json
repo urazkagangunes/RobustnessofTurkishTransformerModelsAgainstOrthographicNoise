@@ -1,0 +1,58 @@
+{
+  "grid": {
+    "5": {
+      "edits": 800,
+      "exact": 31,
+      "lower_adjacent": 32,
+      "rows": 32,
+      "admissible_repeat": 22
+    },
+    "10": {
+      "edits": 1562,
+      "exact": 56,
+      "lower_adjacent": 58,
+      "rows": 56,
+      "admissible_repeat": 38
+    },
+    "20": {
+      "edits": 3109,
+      "exact": 104,
+      "lower_adjacent": 110,
+      "rows": 104,
+      "admissible_repeat": 75
+    }
+  },
+  "unique_sources": 104,
+  "training_insertions": {
+    "random": [
+      1470,
+      1488,
+      1379
+    ],
+    "empirical": [
+      278,
+      273,
+      306
+    ],
+    "noascii": [
+      1165,
+      1197,
+      1170
+    ]
+  },
+  "matched": 1447,
+  "training_adjacent": 0,
+  "matched_adjacent": 0,
+  "development_before": {
+    "ascii": 358,
+    "delete": 107,
+    "insert": 177,
+    "repeat": 55
+  },
+  "development_after": {
+    "ascii": 291,
+    "delete": 37,
+    "repeat": 39,
+    "insert": 19
+  }
+}

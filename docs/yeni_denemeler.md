@@ -24,7 +24,7 @@ Bunlar ilk doğrulama sonuçlarını gördükten sonra seçilen keşifsel analiz
 - **Eğitim** 12.494 özgün FSMTSAD grouped-v2 satırı, üç epoch, FP32, mikro parti 4, dört adım gradyan birikimi ve 0,00002 öğrenme hızı. En iyi kayıt 1.561 özgün doğrulama metnindeki macro-F1 ile seçilir.
 - **Girdi** Yazım müdahalesinden sonra Türkçeye uygun küçük harf dönüşümü uygulanır. Örneğin IĞDIR ve İZMİR, ığdır ve izmir olur. Aynı işlem eğitimde ve değerlendirmede kullanılır. Yazarların sosyal medya ön işlemi ayrıca kullanıcı, etiket, bağlantı ve emoji dönüşümleri içerir. Bu pilotta karşılaştırılan ham içeriği korumak için o işlemleri eklemedik. Bu seçim özgün yayının birebir tekrarı değildir.
 - **Uzunluk** Model kartındaki 128 token sınırı kullanılır. BERTurk ve ELECTRA için sınır 256’dır. Ortak konum panelinde her metnin beş sürümünün de üç encoder’a kesilmeden sığdığı ayrıca doğrulandı. Bu kontrol bütün eğitim ve dış pilot metinlerine genellenemez.
-- **Kapsam** İlk koşu özgün eğitim, tohum 42. Aynı ağırlıklarla A, D, guard ve G hesaplanır. Bunlar dört ayrı eğitim değildir. B, C, E ve diğer tohumlar için aynı kuyruk yeniden kullanılabilir. Ön eğitim veri kümelerinin kullanıcı metinleriyle olası örtüşmesi dışlanamaz.
+- **Kapsam** İlk pilotta yalnızca A kolu ve tohum 42 kullanıldı. Tam karşılaştırma 42, 43 ve 44 tohumlarının her birinde A, B, C ve E eğitimlerini içerir. D, guard ve G her tohumdaki A ağırlıklarını paylaşır. Böylece 12 ince ayardan 21 tahmin dosyası elde edilir. Ön eğitim veri kümelerinin kullanıcı metinleriyle olası örtüşmesi dışlanamaz.
 
 ## Ek deneylerin tanımları
 
@@ -42,9 +42,17 @@ Tohum 42 ile TurkishBERTweet’in özgün doğrulama macro-F1 puanları sırası
 
 TurkishBERTweet 12 bozulma koşulunda ortalama 83,60 ve ham dış yorumlarda 64,57 macro-F1 aldı. Bu tohumda BERTurk ve ELECTRA her iki ölçümde daha yüksekti. Örneğin Türkçe harf değişimi 1.462 metnin 845’inde TurkishBERTweet’in, 1.206’sında BERTurk’un parça sayısını artırdı. Daha az metinde parça sayısının artması tek başına daha yüksek duygu sınıflandırma puanına karşılık gelmedi. Sosyal medya ön eğitiminin etkisini tek başına ölçmek için mimari, büyük-küçük harf işlemi ve eğitim derlemi gibi etkenler ayrıca kontrol edilmelidir.
 
-## BERTurk ve ELECTRA için üç tohumlu sonuç
+## Üç tohumda ne değişti?
 
-BERTurk ve ELECTRA için A, D ve guard aynı ağırlıkları kullanır. D, beş sürümde birlikte doğruluğu A’ya göre sırasıyla 1,82 ve 1,46 puan artırdı. Özgün metne ek hata koymadan önce D 93, guard 18 cümleye müdahale etti. Koruma daha az değişiklik yaparken kaynak sözcüğü daha seyrek geri getirdi. Bu karşılaştırmada gerçek yorumlar üzerinde benzer bir yarar varsaymıyoruz. [Dış pilot ve insan etiketleri](dis_denetim.md) ayrı yorumlanmalıdır.
+**22 Aralık 2026.** TurkishBERTweet için 12 eğitim ve 21 tahmin dosyası tamamlandı. BERTurk ve ELECTRA’nın 42, karakter SVM’nin 18 tahmin dosyasıyla birlikte toplam 81 dosya denetlendi. Üç encoder için toplam 36 farklı ağırlık dosyası doğrulandı. [Ayrıntılı sonuçlar](dogrulama_tablolari.md) aynı model ve kol için üç tohumun ortalamasını ve örnek standart sapmasını gösteriyor.
+
+**Model karşılaştırması.** Özgün eğitimde TurkishBERTweet’in macro-F1 puanı özgün doğrulamada 84,78 ± 0,19, 12 gürültü koşulunda 83,87 ± 0,24 ve ham dış yorumlarda 66,71 ± 1,86 oldu. Dış puanlar tohum sırasıyla 64,57, 67,63 ve 67,94. ELECTRA’nın üç ortalaması sırasıyla 88,54, 88,00 ve 75,04 oldu. Üç tekrarla eğitim değişkenliği hakkında ancak sınırlı bir tahmin yapılabilir.
+
+**Düzeltme hangi ölçütte yarar sağladı?** Özgün metinde ve aynı konuma uygulanan dört hatanın tamamında doğru tahmin oranı, standart düzeltmeyle (D eksi A) BERTurk’ta 1,82, ELECTRA’da 1,46, TurkishBERTweet’te 2,46 puan arttı. TurkishBERTweet’te %80,10’dan %82,56’ya çıkan bu oranın farkı için %95 grup bootstrap aralığı +1,80 ile +3,21 puandı. Aynı müdahaleyle 300 ham dış yorumda macro-F1 farkı −0,44 puan oldu (−2,38 ile +1,44). Ölçütler ve örneklemler farklıdır. Dış pilot, gerçek yorumlarda aynı yararın elde edileceğine dair yeterli kanıt sunmuyor.
+
+**Hata sıklığına göre eğitim.** TurkishBERTweet’te derlem sıklıklarını kullanan C kolunun ham dış pilot puanı 66,60, rastgele hatalı B kolunun puanı 67,27 oldu. C eksi B farkı −0,67 puan (−2,95 ile +1,51). BERTurk ve ELECTRA’da da aralıklar sıfırı içeriyor. Bu sonuçlarla yöntemlerin eşdeğerliği veya C’nin üstünlüğü gösterilemez. Dış yorumların 282’sinde yalnızca Türkçe harfler geri getirilmiştir. [İnsan etiketleriyle yapılan ikincil karşılaştırma](dis_denetim.md) farklı bir alt kümeyi kullanır.
+
+**Düzeltme ve biçimbilim.** D, 5.848 hatadan 3.053’ünü geri aldı. Biçimbilimsel koruma ile bu sayı 2.529’a düştü. Ek hata koymadan önce değiştirilen cümle sayıları sırasıyla 93 ve 18 oldu. Çözümleyicinin tanıdığı biçimlere ve token sayısına göre karar değişimleri artık her üç tohumla hesaplanıyor. TurkishBERTweet’in eğitim girdilerinden her koşuda 18 veya 19’u uzunluk sınırını aştı. Özgün ve bozulan doğrulama girdileriyle dış pilotun her iki sürümünde kesilme veya eğitim girdileriyle birebir token eşleşmesi görülmedi.
 
 ## Tekrar çalıştırma
 
@@ -54,15 +62,20 @@ PowerShell komutları proje kökünden çalışır. [Veri hazırlığı](alti_de
 $Python = ".\.venv-research\Scripts\python.exe"
 & $Python -m pip install -r requirements-transfer.txt
 & $Python -X utf8 -m scripts.fetch_tweet
-& $Python -X utf8 -u -m scripts.run_transfer --gpu 0 --encoders turkishbertweet --arms clean --seeds 42
-& $Python -X utf8 -m scripts.audit_transfer --scores-only --complete --out results/tweet_v1 --models turkishbertweet --seeds 42 --arms A D guard G
+& $Python -X utf8 -u -m scripts.run_transfer --gpu 0 --encoders turkishbertweet --seeds 42 43 44 --arms clean random empirical noascii --out results/tweet_v1
+& $Python -X utf8 -m scripts.audit_transfer --scores-only --complete --out results/tweet_v1 --models turkishbertweet
+& $Python -X utf8 -m scripts.audit_transfer --scores-only --complete --out results/six_v1
 & $Python -X utf8 -m scripts.validation_probes
 & $Python -X utf8 -m scripts.score_probes --runs results/six_v1 results/tweet_v1
 & $Python -X utf8 -m scripts.probe_report
 & $Python -X utf8 -m unittest discover -s tests -q
 ```
 
-İndirme için Windows'ta `TurkishBERTweet_Indir.cmd` de kullanılabilir. Eğitim kesilirse aynı komut son tamamlanan epoch’tan devam eder. Tüm kollar ve tohumlar için `--arms clean --seeds 42` kısmını kaldırın. Tam kuyrukta 12 eğitim ve 21 tahmin dosyası beklenir. Denetimde de `--seeds 42 --arms A D guard G` bölümünü kaldırın. Eğitim ve değerlendirme dosyaları `results/tweet_v1` altında tutulur. Eski `results/six_v1` değişmez.
+İndirme için Windows'ta `TurkishBERTweet_Indir.cmd` de kullanılabilir. Çalıştırıcı tamamlanan eğitimleri denetleyip atlar. Eğitim kesilirse aynı komut son kayıtlı epoch’tan devam eder. Eğitimler ve tahminler `results/tweet_v1` altında tutulur. Önceki modellerin ağırlıkları ve tahminleri `results/six_v1` içinde korunur.
+
+Rapor varsayılan olarak üç eğitim tohumunun tamamını arar. Eksik koşu, yanlış veri bölümü, değişmiş tahmin dosyası veya farklı örnek sırası bulunduğunda işlemi durdurur. Her tohumda önce 12 doğrulama koşulunun macro-F1 değerleri eşit ağırlıkla ortalanır. Kayıp, aynı tohumun özgün puanı ile bu ortalama arasındaki farktır. Ardından bu ölçülerin üç tohumdaki aritmetik ortalaması ve örnek standart sapması (payda 2) alınır. Ortak metinlerin sayısı üçle çarpılmaz. Alt grup değişim oranlarının paydası her tohumda aynıdır. Düzeltici eğitim tohumundan bağımsız olduğu için 5.848 müdahale hedefi bir kez sayılır.
+
+`results/validation_probes/model_by_seed.csv` her model, kol ve tohumun ölçülerini, `model_summary.csv` ise ortalamaları ve standart sapmaları 0–1 ölçeğinde saklar. Aynı tahminlerden hesaplanan [tablolar](dogrulama_tablolari.md) 0–100 ölçeğini kullanır. Yalnızca ilk tohumun sonuçlarını incelemek için `score_probes` ve `probe_report` komutlarının ikisine de `--seeds 42` eklenebilir. Tek tohumda standart sapma tanımsızdır.
 
 Çözümleyici ayrı bir ortamda kuruluysa `scripts.validation_probes` komutuna `--morph-packages` ile ilgili site-packages klasörünün yolu verilebilir. Bu çalışmada NlpToolkit-MorphologicalAnalysis 1.0.52 kullanıldı. Kod yalnızca doğrulama metinleri ve eğitim sözlüğü ile işlem yapar. Yerel `results/validation_probes` dizini toplu CSV sonuçlarını ve kontroller için özellik dosyalarını içerir.
 

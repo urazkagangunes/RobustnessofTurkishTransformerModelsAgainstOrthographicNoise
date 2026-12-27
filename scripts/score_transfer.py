@@ -40,12 +40,13 @@ def panels(data, bundle):
     return dict(cells)
 
 
-def documents(cells, data, bundle, control):
+def documents(cells, data, bundle, control, *, valid_forms=None):
     docs = sorted({s for pairs in cells.values() for *_,x,y in pairs for s in (x,y)})
     mappings = {"raw":dict(zip(docs,docs))}
     if control:
         corrector = Corrector(lexicon(read_rows(data/"train.jsonl")))
-        valid = set(json.loads((bundle/"valid.json").read_text(encoding="utf-8")))
+        valid = (set(json.loads((bundle/"valid.json").read_text(encoding="utf-8")))
+                 if valid_forms is None else valid_forms)
         def veto(w, t):
             return protected_change(w,t,valid)
         mappings["D"] = {x:corrector.fix(x) for x in docs}

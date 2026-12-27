@@ -1,0 +1,120 @@
+{
+  "sha256": {
+    "TRSAv1-public.csv": "9a4ed0fdb4ae45f2d16322d9b459b4e924c39b2c18c43c29378adc417d966589",
+    "TRSAv1.csv": "cf1519c3108bb267cdaffb3434c1622ca1f58ea5f0848bc6f3c5d554b0ba3347",
+    "TRSAv1_fixed.csv": "e7e980f0fcefd7658d4043e7e0e9dcd81cc93adcda8668619c88432120feadd4",
+    "combined_sentiment.csv": "1a9a96fc920f801e299b1fa685c22f62c0d5f25baaa98831acd9e29b89ad9d1e",
+    "fsmtsa.csv": "85d5aa5e7746fd4314b8fab7226070ad0a2c09db7943fa8c56c26b0938250c72"
+  },
+  "exact_public_pairs_after_whitespace": 133227,
+  "public_with_comma": 16333,
+  "alignment_after_omitting_comma_for_diagnosis_only": {
+    "equal-public": 133227,
+    "equal-fixed": 133227,
+    "replace-public": 387,
+    "replace-fixed": 387,
+    "replacement_same_label": 387,
+    "delete-public": 53,
+    "delete-fixed": 0
+  },
+  "matches_in_main": 763,
+  "matches_in_diagnostic": 55,
+  "development_overlap_unique_normalized": {
+    "raw_public": 0,
+    "fixed": 0,
+    "fsm": 0
+  },
+  "stages": {
+    "public": {
+      "rows": 150000,
+      "negative": 50000,
+      "neutral": 50000,
+      "positive": 50000,
+      "invalid": 0
+    },
+    "local": {
+      "rows": 133617,
+      "negative": 44954,
+      "neutral": 45329,
+      "positive": 43331,
+      "invalid": 3
+    },
+    "fixed": {
+      "rows": 133614,
+      "negative": 44954,
+      "neutral": 45329,
+      "positive": 43331,
+      "invalid": 0
+    },
+    "development": {
+      "rows": 6001,
+      "negative": 3001,
+      "neutral": 1448,
+      "positive": 1552,
+      "invalid": 0
+    },
+    "eligible": {
+      "rows": 108610,
+      "negative": 35270,
+      "neutral": 34997,
+      "positive": 38343,
+      "invalid": 0
+    },
+    "screen": {
+      "rows": 3199,
+      "negative": 769,
+      "neutral": 983,
+      "positive": 1447,
+      "invalid": 0
+    },
+    "unblocked": {
+      "rows": 2896,
+      "negative": 668,
+      "neutral": 881,
+      "positive": 1347,
+      "invalid": 0
+    },
+    "unique_nonconflicting": {
+      "rows": 2876,
+      "negative": 663,
+      "neutral": 876,
+      "positive": 1337,
+      "invalid": 0
+    },
+    "contact_screen": {
+      "rows": 2875,
+      "negative": 662,
+      "neutral": 876,
+      "positive": 1337,
+      "invalid": 0
+    },
+    "families": {
+      "rows": 2729,
+      "negative": 652,
+      "neutral": 828,
+      "positive": 1249,
+      "invalid": 0
+    },
+    "main": {
+      "rows": 765,
+      "negative": 255,
+      "neutral": 255,
+      "positive": 255,
+      "invalid": 0
+    },
+    "random_audit": {
+      "rows": 120,
+      "negative": 42,
+      "neutral": 48,
+      "positive": 30,
+      "invalid": 0
+    },
+    "diagnostic": {
+      "rows": 55,
+      "negative": 16,
+      "neutral": 14,
+      "positive": 25,
+      "invalid": 0
+    }
+  }
+}

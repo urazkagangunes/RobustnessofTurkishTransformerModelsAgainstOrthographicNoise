@@ -103,6 +103,9 @@ def audit_data(data,bundle):
 def audit_predictions(data,bundle,out):
     expected={k:[(r,g,y) for r,g,y,_,_ in rows] for k,rows in panels(data,bundle).items()
               if not k.startswith("changed/")}
+    bundle_meta = check_bundle(data, bundle)
+    # Several inference variants use the same clean checkpoint. Read each weight file once.
+    verified = {}
     done=[]
     for path in sorted((out/"scores").glob("*/*.meta.json")):
         info=json.loads(path.read_text(encoding="utf-8"))
@@ -114,8 +117,16 @@ def audit_predictions(data,bundle,out):
         require(arm==ARM[regime] or regime=="clean" and arm in ("D","guard","G"),"Wrong intervention")
         if enc!="char-svm":
             model=out/f"{enc}-{regime}-{seed}"
-            verify_run(model,enc,regime,seed,data,bundle)
-            require(info["weights"]==sha256(model/"best/model.safetensors"),"Wrong checkpoint")
+            if model not in verified:
+                verify_run(model,enc,regime,seed,data,bundle)
+                training = json.loads((model/"metadata.json").read_text(encoding="utf-8"))
+                if regime != "clean":
+                    require(training["augmentation_sha256"] == bundle_meta["files"][f"{regime}-{seed}.jsonl"],
+                            "Mismatched training augmentation")
+                verified[model] = training, sha256(model/"best/model.safetensors")
+            training, weights = verified[model]
+            require(all(info.get(k) == v for k, v in training.items()), "Different training metadata")
+            require(info["weights"]==weights,"Wrong checkpoint")
         pred=path.with_name(arm+".jsonl")
         require(info["predictions_sha256"]==sha256(pred),"Changed prediction")
         observed={}

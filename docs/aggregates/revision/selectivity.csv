@@ -1,0 +1,9 @@
+model,scope,D_harm_blocked,D_harm_retained,D_gain_blocked,D_gain_retained
+berturk,original,19,2,2,0
+berturk,variants,94,61,36,134
+electra,original,13,4,2,2
+electra,variants,52,83,44,162
+turkishbertweet,original,10,2,4,0
+turkishbertweet,variants,53,107,57,213
+char-svm,original,3,3,9,0
+char-svm,variants,63,81,39,93
