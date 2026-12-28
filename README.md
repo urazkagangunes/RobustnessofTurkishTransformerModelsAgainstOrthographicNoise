@@ -115,7 +115,7 @@ The [pinned FSMTSAD release](https://github.com/kevserbusrazumberoglu/FSMTSAD/tr
 
 This step requires two local files. Set `$Source` to their directory. The [lineage record](docs/aggregates/phase5/lineage.json) lists file hashes, row counts and alignment checks.
 
-- `combined_sentiment.csv` contains 6,001 development rows. Its full upstream provenance is unverified.
+- `combined_sentiment.csv` is a local derivative of [TSATweets](https://github.com/sercankulcu/sentiment-analysis-of-tweets-in-Turkish/tree/c3c6bf65554fd80f89b1335e9894c9920f9447e2/training%20data), collected by Kulcu and Dogdu (2016) and listed as TSATweets by Najafi and Varol (2024). We used the file to estimate spelling-operation weights and to screen evaluation data for textual overlap. We compared the local rows in order with `negative.txt`, `notr.txt` and `positive.txt` after normalizing labels, Unicode and whitespace. All 6,001 class labels and 5,995 texts matched. The other six local text fields contained spreadsheet error markers. The existing input screen excluded all six.
 - `TRSAv1_fixed.csv` contains 133,614 rows. Its complete transformation history from the 150,000-row public release is unavailable. Substituting the public file here changes the sampling frame.
 
 ~~~powershell
