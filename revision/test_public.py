@@ -35,6 +35,14 @@ class PublishedResults(unittest.TestCase):
             for r in rows('public_contrasts',panel=panel):
                 a,b=r['contrast'].split('-')
                 self.assertAlmostEqual(scores[a]-scores[b],float(r['delta']),12)
+        # The paired contrast of the two effects has its own bootstrap interval.
+        for panel,n,points in [
+            ('challenge_miss',360,[-0.85,-1.78,-0.17]),
+            ('challenge_hit',360,[-0.27,-1.49,0.96]),
+            ('challenge_hit_minus_miss',720,[0.58,-0.87,2.10]),
+        ]:
+            effect,=rows('public_contrasts',panel=panel,contrast='D-A',n=str(n))
+            self.assertEqual([round(100*float(effect[k]),2) for k in ('delta','low','high')],points)
     def test_matched(self):
         r,=rows('joint_pairs',model='berturk',contrast='C-B')
         self.assertEqual((int(r['gained']),int(r['lost'])),(94,99))
@@ -54,4 +62,11 @@ class PublishedResults(unittest.TestCase):
     def test_generate(self):
         with tempfile.TemporaryDirectory() as d:
             render(BASE/'phase5',REV,Path(d))
-            self.assertEqual(len(list(Path(d).glob('rows-*.tex'))),17)
+            self.assertEqual(len(list(Path(d).glob('rows-*.tex'))),18)
+            def operations(suffix):
+                text=(Path(d)/f'rows-operations{suffix}.tex').read_text(encoding='utf8')
+                return [line.removesuffix(r' \\').split(' & ') for line in text.splitlines()]
+            full,short=operations(''),operations('-short')
+            self.assertEqual([r[0] for r in short],['Folding','Deletion','Insertion','Repetition'])
+            self.assertEqual([r[3] for r in short],['1,396','1,297','1,427','1,434'])
+            self.assertEqual(short,[[r[0],r[3]+r'\,'+r[4],r[6]+r'\,'+r[7],r[5]] for r in full])

@@ -47,7 +47,7 @@ Grup sayımları sağlandığında replay.py, [ortak başarı tablosundaki](revi
 
 ## Yalnızca toplu verilerle tablo üretimi
 
-Proje kökünde Python 3.12 ile aşağıdaki komut 17 sayısal tablo gövdesini geçici çıktı dizinine yazar. Bu işlem ağ, GPU veya ek Python paketi gerektirmez.
+Proje kökünde Python 3.12 ile aşağıdaki komut 18 sayısal tablo gövdesini geçici çıktı dizinine yazar. Bu işlem ağ, GPU veya ek Python paketi gerektirmez.
 
 ```sh
 python -c "from pathlib import Path; from revision.tables import render; d=Path('docs/aggregates'); out=Path('tmp/public-tables'); out.mkdir(parents=True,exist_ok=True); render(d/'phase5',d/'revision',out)"

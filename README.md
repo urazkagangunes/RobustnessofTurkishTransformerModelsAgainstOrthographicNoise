@@ -16,7 +16,7 @@ python -m unittest revision.test_public -v
 python -c "from pathlib import Path; from revision.tables import render; d=Path('docs/aggregates'); out=Path('tmp/public-tables'); out.mkdir(parents=True,exist_ok=True); render(d/'phase5',d/'revision',out)"
 ~~~
 
-The [tests](revision/test_public.py) check frozen file hashes, sample sizes, reported differences and table generation. The second command writes 17 LaTeX table fragments to `tmp/public-tables/`. The release contains [16 main CSVs](docs/aggregates/phase5/) and [19 follow-up CSVs](docs/aggregates/revision/). Scores in the CSVs use a 0–1 scale. The tables below use a 0–100 scale.
+The [tests](revision/test_public.py) check frozen file hashes, sample sizes, reported differences and table generation. The second command writes 18 LaTeX table fragments to `tmp/public-tables/`. The release contains [16 main CSVs](docs/aggregates/phase5/) and [19 follow-up CSVs](docs/aggregates/revision/). Scores in the CSVs use a 0–1 scale. The tables below use a 0–100 scale.
 
 The public files support checking aggregate calculations and formatting the reported estimates. Repeating the paired bootstrap requires group-level counts or predictions. Those records, raw reviews, completed annotation forms and trained checkpoints are outside the public release.
 

@@ -136,6 +136,11 @@ def render(original,analysis,output):
         b=r('matched_operations',operation=kind,subset='unrecognized')
         rows.append([name,score(a,'B'),score(a,'C'),delta(a),ci(a),f"{int(b['n']):,}",delta(b),ci(b)])
     save('operations',rows)
+    # Project the same rounded estimates as the full supplementary table.
+    save('operations-short', [
+        [name, full + r'\,' + full_ci, restricted + r'\,' + restricted_ci, count]
+        for name, _, _, full, full_ci, count, restricted, restricted_ci in rows
+    ])
     rows=[];reps=[]
     for panel,name in [('main_all','All'),('main_no_comma','No comma'),('main_comma','Comma'),
                        ('challenge_all','All'),('challenge_miss','No match'),('challenge_hit','Match')]:
